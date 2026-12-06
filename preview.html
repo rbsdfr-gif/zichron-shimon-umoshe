@@ -422,6 +422,7 @@ bookcase(ex(638),ex(650)+.2,ez(1140),ez(1220),1.1,0);
    const t2=new THREE.Mesh(new THREE.TorusGeometry(r+.14,.045,6,32,Math.PI),mat.mah);t2.rotation.y=Math.PI/2;place(t2,g,fx,3.7-r,c);
    box(fx-.03,fx+.03,2.45,2.5,w0,w1,frameM,g)})});
  {const z0=-10.916,z1=-10.902,xa=X0,xb=4.646;box(xa,xb,.1,1.0,z0,z1,marbleW,g);box(xa,xb,1.0,1.1,z0-.035,z1,mat.mah,g);box(xa,xb,0,.1,z0-.035,z1,mat.mah,g);box(xa,xb,1.1,4.99,z0,z1,mat.plaster,g)}
+ {const z0=-20.55,z1=-20.536;box(X0,17.648,2.95,4.99,z0,z1,mat.plaster,g);box(X0,8.0,0,2.95,z0,z1,mat.plaster,g);box(9.9,17.648,0,2.95,z0,z1,mat.plaster,g)}
  /* gold wall sconces on the piers between the windows */
  const bulbs=[],cups=[];
  [[X0+.014,1,[-18.35,-16.45,-14.55,-12.75]],[X1-.014,-1,[-18.35,-12.75]]].forEach(([x,s,zs])=>zs.forEach(z=>{
@@ -560,7 +561,7 @@ inst(new THREE.CylinderGeometry(.07,.09,.3,12).translate(0,.91,0),M({color:0xcfd
   const cr=[],cryM=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xfff2d6,emissiveIntensity:.55,transparent:true,opacity:.85,metalness:.2,roughness:.05});
   [[.85,1.1,24],[.72,1.25,20],[.58,1.42,16],[.44,1.58,12],[.3,1.72,8],[.16,1.84,5]].forEach(([r,hh,n])=>{for(let k=0;k<n;k++){const an=k/n*Math.PI*2;cr.push([cx+Math.cos(an)*r,FB+hh+1.6,cz+Math.sin(an)*r,0])}});
   inst(new THREE.OctahedronGeometry(.045,0),cryM,cr,g);const rod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.2),mat.brass);place(rod,g,cx,C0-.6,cz);
-  const core=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),mat.lamp);place(core,g,cx,FB+3.25,cz);const pl=new THREE.PointLight(0xffe7c2,.9,18,2);pl.position.copy(P(cx,FB+3.1,cz));G[g].add(pl)});
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),mat.lamp);place(core,g,cx,FB+3.25,cz);const pl=new THREE.PointLight(0xffe7c2,.6,18,2);pl.position.copy(P(cx,FB+3.1,cz));G[g].add(pl)});
  for(let z=-22.8;z<-6.8;z+=1.6){[.65,17.15].forEach(x=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.02,12),mat.lamp);place(d,g,x,SO-.01,z)})}
  /* arched niches with curtains and wall sconces along the side walls */
  const cur=M({map:canvasTex(256,64,(x)=>{for(let i=0;i<256;i++){const v=235+Math.round(12*Math.sin(i/6));x.fillStyle=`rgb(${v},${v-4},${v-10})`;x.fillRect(i,0,1,64)}}),roughness:1,side:THREE.DoubleSide});
