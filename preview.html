@@ -93,7 +93,7 @@ R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.
 stage.prepend(R.domElement);load.remove();
 const S=new THREE.Scene();S.fog=new THREE.Fog(0xcfdbe3,90,220);
 const cam=new THREE.PerspectiveCamera(42,W()/H(),0.05,500);
-const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
+window.__dbg.S=S;window.__dbg.cam=cam;const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
 const hemi=new THREE.HemisphereLight(0xfffaf0,0x9a8f7c,0.38);S.add(hemi);
 const skyTex=(()=>{const c=document.createElement('canvas');c.width=16;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f8fd6');g.addColorStop(.55,'#9cc6ee');g.addColorStop(1,'#e8eef2');x.fillStyle=g;x.fillRect(0,0,16,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 let envTex=null;{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene(),sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide}));es.add(sky);const gr=new THREE.Mesh(new THREE.CircleGeometry(50,32),new THREE.MeshBasicMaterial({color:0x9a917f}));gr.rotation.x=-Math.PI/2;gr.position.y=-1;es.add(gr);envTex=pm.fromScene(es,.02).texture;S.environment=envTex}
@@ -120,7 +120,7 @@ const parTex=canvasTex(256,512,(x)=>{x.fillStyle='#5e0f1c';x.fillRect(0,0,256,51
  x.fillStyle='#d4af5a';x.beginPath();x.moveTo(78,190);x.lineTo(84,130);x.lineTo(104,165);x.lineTo(128,118);x.lineTo(152,165);x.lineTo(172,130);x.lineTo(178,190);x.closePath();x.fill();x.fillRect(76,192,104,14);
  x.font='700 34px "Frank Ruhl Libre", serif';x.textAlign='center';x.direction='rtl';x.fillText('כתר תורה',128,262);
  x.font='500 22px "Frank Ruhl Libre", serif';x.fillText('לזכר נשמת',128,330);x.fillText('שמעון ומשה',128,362)},false);
-const mahTex=canvasTex(256,256,(x)=>{x.fillStyle='#7c3b26';x.fillRect(0,0,256,256);for(let i=0;i<110;i++){x.strokeStyle=`rgba(${rnd()<.5?70:150},${rnd()<.5?28:70},${rnd()<.5?16:40},${.18+rnd()*.25})`;x.lineWidth=.6+rnd()*2;const y=rnd()*256;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+rnd()*10-5,170,y+rnd()*10-5,256,y);x.stroke()}});
+const mahTex=canvasTex(256,256,(x)=>{x.fillStyle='#74371f';x.fillRect(0,0,256,256);for(let i=0;i<110;i++){x.strokeStyle=`rgba(${rnd()<.5?80:140},${rnd()<.5?34:66},${rnd()<.5?20:38},${.07+rnd()*.12})`;x.lineWidth=.6+rnd()*2;const y=rnd()*256;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+rnd()*10-5,170,y+rnd()*10-5,256,y);x.stroke()}});
 const carveTex=canvasTex(256,512,(x)=>{x.fillStyle='#6e3220';x.fillRect(0,0,256,512);x.strokeStyle='#3a160c';x.lineWidth=10;x.strokeRect(8,8,240,496);
  const scroll=(cx,cy,r,s)=>{x.beginPath();for(let a=0;a<9;a+=.15){const rr=r*(1-a/10);x.lineTo(cx+Math.cos(a*s)*rr,cy+Math.sin(a*s)*rr)}x.stroke()};
  x.lineCap='round';[['#3e180d',9],['#b06a45',4]].forEach(([c,w],k)=>{x.strokeStyle=c;x.lineWidth=w;const o=k?-1.5:1.5;
@@ -145,7 +145,7 @@ const mat={stone:M({map:stoneTex,color:0xffffff,normalMap:stoneN,normalScale:new
  dark:M({color:0x2b2f33}),velvet:M({color:0x4a0d16,roughness:.95}),mattress:M({color:0xf2f0ea}),blanket:M({color:0x5b6b7a}),
  rail:M({color:0x3d3f42,metalness:.5,roughness:.4}),lat:M({map:latTex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,color:0xffffff}),
  books:M({map:booksTex,roughness:.8}),par:M({map:parTex2,roughness:.55,metalness:.15}),
- mah:M({map:mahTex,roughness:.38,metalness:.02}),carve:M({map:carveTex,roughness:.45}),gold:M({color:0xd8b25a,metalness:.85,roughness:.28})};
+ mah:M({map:mahTex,roughness:.55,metalness:0}),carve:M({map:carveTex,roughness:.45}),gold:M({color:0xd8b25a,metalness:.85,roughness:.28})};
 const edgeM=new THREE.LineBasicMaterial({color:0x7a7060,transparent:true,opacity:.35});
 /* ---------- helpers: model coords (meters, street = -3.03) -> world ---------- */
 const OX=8.9,OY=0,OZ=12,SL=0,FB=-2.5,E=2.5,L2=0.833,L3=4.167;
@@ -156,7 +156,7 @@ function box(x0,x1,y0,y1,z0,z1,m,g,o={}){const w=x1-x0,h=y1-y0,d=z1-z0;if(w<=0||
  const me=new THREE.Mesh(geo,m);me.position.set((x0+x1)/2-OX,(y0+y1)/2+OY,(z0+z1)/2-OZ);me.castShadow=!!o.cast;me.receiveShadow=true;
  if(o.edge)me.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),edgeM));(G[g]||g).add(me);return me}
 const P=(x,y,z)=>new THREE.Vector3(x-OX,y+OY,z-OZ);
-function place(mesh,g,x,y,z,ry=0){mesh.position.copy(P(x,y,z));mesh.rotation.y=ry;(G[g]||g).add(mesh);return mesh}
+function place(mesh,g,x,y,z,ry){mesh.position.copy(P(x,y,z));if(ry!==undefined)mesh.rotation.y=ry;(G[g]||g).add(mesh);return mesh}
 function inst(geo,m,list,g){const im=new THREE.InstancedMesh(geo,m,list.length);const o=new THREE.Object3D();
  list.forEach((t,i)=>{o.position.copy(P(t[0],t[1],t[2]));o.rotation.set(0,t[3]||0,0);o.scale.set(t[4]||1,t[5]||1,t[6]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;G[g].add(im);return im}
 /* ---------- walls from the plans ---------- */
@@ -421,6 +421,7 @@ bookcase(ex(638),ex(650)+.2,ez(1140),ez(1220),1.1,0);
    const t1=new THREE.Mesh(new THREE.TorusGeometry(r+.04,.05,6,32,Math.PI),frameM);t1.rotation.y=Math.PI/2;place(t1,g,fx,3.7-r,c);
    const t2=new THREE.Mesh(new THREE.TorusGeometry(r+.14,.045,6,32,Math.PI),mat.mah);t2.rotation.y=Math.PI/2;place(t2,g,fx,3.7-r,c);
    box(fx-.03,fx+.03,2.45,2.5,w0,w1,frameM,g)})});
+ {const z0=-10.916,z1=-10.902,xa=X0,xb=4.646;box(xa,xb,.1,1.0,z0,z1,marbleW,g);box(xa,xb,1.0,1.1,z0-.035,z1,mat.mah,g);box(xa,xb,0,.1,z0-.035,z1,mat.mah,g);box(xa,xb,1.1,4.99,z0,z1,mat.plaster,g)}
  /* gold wall sconces on the piers between the windows */
  const bulbs=[],cups=[];
  [[X0+.014,1,[-18.35,-16.45,-14.55,-12.75]],[X1-.014,-1,[-18.35,-12.75]]].forEach(([x,s,zs])=>zs.forEach(z=>{
