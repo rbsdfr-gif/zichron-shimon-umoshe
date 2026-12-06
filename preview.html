@@ -94,7 +94,7 @@ stage.prepend(R.domElement);load.remove();
 const S=new THREE.Scene();S.fog=new THREE.Fog(0xcfdbe3,90,220);
 const cam=new THREE.PerspectiveCamera(42,W()/H(),0.05,500);
 window.__dbg.S=S;window.__dbg.cam=cam;const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;
-const hemi=new THREE.HemisphereLight(0xfffaf0,0x9a8f7c,0.38);S.add(hemi);
+const hemi=new THREE.HemisphereLight(0xfffaf0,0x9a8f7c,0.3);S.add(hemi);
 const skyTex=(()=>{const c=document.createElement('canvas');c.width=16;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#4f8fd6');g.addColorStop(.55,'#9cc6ee');g.addColorStop(1,'#e8eef2');x.fillStyle=g;x.fillRect(0,0,16,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 let envTex=null;{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene(),sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide}));es.add(sky);const gr=new THREE.Mesh(new THREE.CircleGeometry(50,32),new THREE.MeshBasicMaterial({color:0x9a917f}));gr.rotation.x=-Math.PI/2;gr.position.y=-1;es.add(gr);envTex=pm.fromScene(es,.02).texture;S.environment=envTex}
 S.background=skyTex;
@@ -142,10 +142,10 @@ const mat={stone:M({map:stoneTex,color:0xffffff,normalMap:stoneN,normalScale:new
  parq:M({map:parqTex,roughness:.5}),glass:M({color:0x8fb3c6,roughness:.08,metalness:.3,transparent:true,opacity:.45}),
  ground:M({color:0xbfb8aa}),street:M({color:0x6d6f72}),green:M({color:0x5f7f35}),cloth:M({color:0xfbfaf6}),
  brass:M({color:0xc8a45a,metalness:.7,roughness:.35}),lamp:new THREE.MeshBasicMaterial({color:0xfff2c8}),
- dark:M({color:0x2b2f33}),velvet:M({color:0x4a0d16,roughness:.95}),mattress:M({color:0xf2f0ea}),blanket:M({color:0x5b6b7a}),
+ dark:M({color:0x2b2f33}),velvet:M({color:0x3c0a12,roughness:1}),mattress:M({color:0xf2f0ea}),blanket:M({color:0x5b6b7a}),
  rail:M({color:0x3d3f42,metalness:.5,roughness:.4}),lat:M({map:latTex,transparent:true,alphaTest:.4,side:THREE.DoubleSide,color:0xffffff}),
  books:M({map:booksTex,roughness:.8}),par:M({map:parTex2,roughness:.55,metalness:.15}),
- mah:M({map:mahTex,roughness:.55,metalness:0}),carve:M({map:carveTex,roughness:.45}),gold:M({color:0xd8b25a,metalness:.85,roughness:.28})};
+ mah:M({map:mahTex,roughness:.55,metalness:0}),carve:M({map:carveTex,roughness:.45}),gold:M({color:0xcf9f3e,metalness:1,roughness:.3})};
 const edgeM=new THREE.LineBasicMaterial({color:0x7a7060,transparent:true,opacity:.35});
 /* ---------- helpers: model coords (meters, street = -3.03) -> world ---------- */
 const OX=8.9,OY=0,OZ=12,SL=0,FB=-2.5,E=2.5,L2=0.833,L3=4.167;
@@ -531,7 +531,7 @@ const T=[[1.55,2.25],[1.55,4.95],[1.55,7.65],[1.55,10.35],[4.45,3.8],[4.45,6.55]
 {const clothM=M({color:0x8f8a85,roughness:.92});inst(new THREE.CylinderGeometry(.92,.98,.76,40,1,true).translate(0,.38,0),clothM,T.map(([x,z])=>[x,FB,z]),'fb');
  inst(new THREE.CylinderGeometry(.92,.92,.02,40).translate(0,.76,0),clothM,T.map(([x,z])=>[x,FB,z]),'fb')}
 const seats=[];T.forEach(([x,z])=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2+.31,sx=x+Math.cos(a)*1.22,sz=z+Math.sin(a)*1.22;seats.push([sx,FB,sz,Math.atan2(x-sx,z-sz)])}});
-const goldC=M({color:0xd8b042,metalness:.9,roughness:.25}),blk=goldC;
+const goldC=M({color:0xc99a34,metalness:1,roughness:.3}),blk=goldC;
 inst(new THREE.BoxGeometry(.44,.05,.42).translate(0,.46,0),blk,seats,'fb');
 for(let k=0;k<5;k++)inst(new THREE.BoxGeometry(.025,.5,.025).translate(-.18+k*.09,.73,-.19),goldC,seats,'fb');
 inst(new THREE.BoxGeometry(.46,.06,.05).translate(0,.99,-.2),goldC,seats,'fb');inst(new THREE.BoxGeometry(.46,.015,.44).translate(0,.435,0),goldC,seats,'fb');
@@ -756,6 +756,9 @@ function tourStep(now){const dt=Math.min(.1,(now-tour.last)/1000);tour.last=now;
   buckets.forEach(b=>{const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g2.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
    const me=new THREE.Mesh(g2,b.m);me.castShadow=b.c;me.receiveShadow=true;grp.add(me)});
   if(lines.length){let n=0;lines.forEach(a=>n+=a.length);const all=new Float32Array(n);let o2=0;lines.forEach(a=>{all.set(a,o2);o2+=a.length});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(all,3));grp.add(new THREE.LineSegments(lg,edgeM))}})})();
+/* calmer sky reflections on matte surfaces, full reflections on metal and glass */
+S.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial)m.envMapIntensity=(m.metalness>.5||m.transparent)?1:.45})});
+window.__dbg.ctl=ctl;
 /* render on demand: draw only while something moves, so the page stays smooth; lower the resolution if frames are slow */
 let dirty=5,lastR=0,visSig='',ft=[],lastT=0;ctl.addEventListener('change',()=>dirty=3);addEventListener('resize',()=>dirty=3);addEventListener('pointerdown',()=>dirty=8);addEventListener('click',()=>dirty=8);
 function draw(t){const sig=Object.keys(G).map(k=>G[k].visible?1:0).join('')+(S.background===skyTex?'d':'n');if(sig!==visSig){visSig=sig;R.shadowMap.needsUpdate=true}
