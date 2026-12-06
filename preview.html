@@ -87,9 +87,9 @@ const stage=document.getElementById('stage'),load=document.getElementById('load'
 if(!window.THREE||!THREE.OrbitControls){load.textContent='לא הצלחתי לטעון את ספריית התלת־ממד. נסו לרענן.';}
 else{
 const W=()=>stage.clientWidth,H=()=>stage.clientHeight;
-const R=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(W(),H());R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
+const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});window.__dbg={R};
+let PR=Math.min(devicePixelRatio,1.5);R.setPixelRatio(PR);R.setSize(W(),H());R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.95;
 stage.prepend(R.domElement);load.remove();
 const S=new THREE.Scene();S.fog=new THREE.Fog(0xcfdbe3,90,220);
 const cam=new THREE.PerspectiveCamera(42,W()/H(),0.05,500);
@@ -103,8 +103,8 @@ Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:
 /* ---------- textures ---------- */
 function canvasTex(w,h,draw,rep=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const STB=[];const stoneTex=canvasTex(512,512,(x)=>{x.fillStyle='#efe6d2';x.fillRect(0,0,512,512);const rh=512/7;
- for(let r=0;r<7;r++){let p=-rnd()*100;while(p<512){const w=100+rnd()*110;STB.push([p,r*rh,w,rh]);x.fillStyle=`hsl(${36+rnd()*10},${42+rnd()*14}%,${76+rnd()*9}%)`;x.fillRect(p+2,r*rh+2,w-4,rh-4);
+const STB=[];const stoneTex=canvasTex(512,512,(x)=>{x.fillStyle='#e3d2b2';x.fillRect(0,0,512,512);const rh=512/7;
+ for(let r=0;r<7;r++){let p=-rnd()*100;while(p<512){const w=100+rnd()*110;STB.push([p,r*rh,w,rh]);x.fillStyle=`hsl(${35+rnd()*9},${40+rnd()*16}%,${69+rnd()*10}%)`;x.fillRect(p+2,r*rh+2,w-4,rh-4);
  for(let k=0;k<55;k++){x.fillStyle=`rgba(${rnd()<.5?140:255},${rnd()<.5?115:235},${rnd()<.5?80:200},${.05+rnd()*.06})`;x.fillRect(p+3+rnd()*(w-8),r*rh+3+rnd()*(rh-8),1+rnd()*4,1+rnd()*3)}p+=w}}});
 const stoneN=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,512,512);
  STB.forEach(([p,y,w,h])=>{x.fillStyle='#8a8a8a';x.fillRect(p+2,y+2,w-4,h-4);x.fillStyle='#b4b4b4';x.fillRect(p+5,y+5,w-10,h-10);x.fillStyle='#c8c8c8';x.fillRect(p+9,y+8,w-18,h-16);
@@ -691,7 +691,7 @@ const TW=[
  [-1.1,0,-2.15,'חדרי האירוח'],[0,0,-2.15],[0.72,0,-2.15],[0.72,0,-2.72],[0.72,FB,-6.0],[0.9,FB,-5.65],[3.1,FB,-5.65],[3.1,FB,-5.05],[3.1,FB,-4.2],[3.95,FB,-2.6,'חדר אירוח',4,[3.95,FB+1.0,-.3],110],[3.1,FB,-4.2],[3.1,FB,-5.65],[0.9,FB,-5.65],[0.72,FB,-6.0],[0.72,0,-2.72],[1.87,0,-2.5],[1.87,L2,-3.97],[1.87,L2,-4.6],[1.87,L2,-5.65],[9.25,L2,-5.65,'מסדרון החדרים'],[1.87,L2,-5.65],[1.87,L2,-3.97],[1.87,0,-2.5],[0.72,0,-2.15],[0,0,-2.15],[-1.1,0,-2.15],[-1.1,0,-28.3],[0.72,0,-28.3],[0.72,0,-27.9,'יורדים לאולם השמחות'],[0.72,FB,-24.94],[0.9,FB,-24.4],[3.7,FB,-24.4],[3.7,FB,-23.87],[3.7,FB,-23.2],[3.5,FB,-22.0],[5.5,FB,-21.9,'אולם השמחות',6,[7.5,FB+1.8,-14],160],[3.5,FB,-22.0],[3.7,FB,-23.2],[3.7,FB,-24.4],[0.9,FB,-24.4],[0.72,FB,-24.94],[0.72,0,-27.9],[0.72,0,-28.6],[2.25,0,-28.6],[2.25,0,-27.07,'הרמפה לחצר הנשים'],[3.0,0,-27.07],[16.5,RR1,-27.07],[17.07,RR1,-27.07],[17.07,RR1,-26.5],[17.07,RR2,-25.1],[17.07,RR2,-24.5],[16.5,RR2,-24.5],[15.1,FB,-24.5],[14.3,FB,-24.4,'חצר הנשים'],[14.3,FB,-23.87],[14.3,FB,-23.2],[13.6,FB,-22.0],[12.3,FB,-21.9,'האולם – צד הנשים',4,[10.5,FB+1.8,-14],120],[13.6,FB,-22.0],[14.3,FB,-23.2],[14.3,FB,-24.4],[15.1,FB,-24.5],[16.5,RR2,-24.5],[17.07,RR2,-24.5],[17.07,RR2,-25.1],[17.07,RR1,-26.5],[17.07,RR1,-27.07],[16.5,RR1,-27.07],[3.0,0,-27.07],[2.25,0,-27.07],[2.25,0,-28.6],[2.25,0,-33,'תודה שסיירתם']];
 /* the walker: a man in a dark suit and black hat */
 const man=new THREE.Group(),suit=M({color:0x1b1d22,roughness:.8}),shirt=M({color:0xf4f4f2}),skin=M({color:0xe0b79a}),hatM=M({color:0x0d0d0f,roughness:.6});
-const pt=(w,h,d,x,y,z,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=true;man.add(me);return me};
+const pt=(w,h,d,x,y,z,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=false;man.add(me);return me};
 const legL=new THREE.Group(),legR=new THREE.Group();[legL,legR].forEach((g,i)=>{g.position.set(i?.1:-.1,.88,0);const l=new THREE.Mesh(new THREE.BoxGeometry(.13,.86,.15),suit);l.position.y=-.43;g.add(l);const sh=new THREE.Mesh(new THREE.BoxGeometry(.13,.07,.26),hatM);sh.position.set(0,-.84,.05);g.add(sh);man.add(g)});
 pt(.44,.62,.25,0,1.2,0,suit);pt(.14,.4,.02,0,1.32,.13,shirt);const armL=pt(.1,.58,.12,-.28,1.2,0,suit),armR=pt(.1,.58,.12,.28,1.2,0,suit);
 const hd=new THREE.Mesh(new THREE.SphereGeometry(.12,14,12),skin);hd.position.y=1.62;man.add(hd);
@@ -705,7 +705,7 @@ function say(t){if(!t)return;tcap.textContent=t;tcap.style.opacity=1;clearTimeou
 const CEN=P(8.9,2.5,-13.5);
 function stopTour(){tour=null;man.visible=false;ctl.enabled=true;tb.textContent='▶ התחל סיור';tprog.style.width='0';tcap.style.opacity=0;go('front')}
 tb.addEventListener('click',()=>{if(tour){stopTour();return}
- Object.keys(G).forEach(g=>G[g].visible=true);mode='in';cam.near=.05;cam.updateProjectionMatrix();ctl.enabled=false;anim=null;man.visible=true;
+ Object.keys(G).forEach(g=>G[g].visible=true);mode='in';cam.near=.1;cam.updateProjectionMatrix();ctl.enabled=false;anim=null;man.visible=true;
  tour={phase:'intro',pt:0,d:0,seg:0,hold:0,holdT:0,last:performance.now(),paused:false,third:tc.getAttribute('aria-pressed')==='true',look:null,pan:0,cpos:cam.position.clone()};
  lookTmp.copy(CEN);tb.textContent='■ עצור סיור';say('סיור בבית הכנסת')});
 tp.addEventListener('click',()=>{if(!tour)return;tour.paused=!tour.paused;tp.setAttribute('aria-pressed',tour.paused);tp.textContent=tour.paused?'המשך':'השהה'});
@@ -738,10 +738,15 @@ function tourStep(now){const dt=Math.min(.1,(now-tour.last)/1000);tour.last=now;
  const bob=(!tour.third&&walking)?Math.sin(ph*2)*.025:0;
  if(tour.third){man.visible=true;cam.position.lerp(ct.pos,.1)}else{man.visible=false;cam.position.lerp(new THREE.Vector3(ct.pos.x,ct.pos.y+bob,ct.pos.z),.35)}
  lookTmp.lerp(look,tour.hold>0?.12:.07);cam.lookAt(lookTmp)}
+/* render on demand: draw only while something moves, so the page stays smooth; lower the resolution if frames are slow */
+let dirty=5,lastR=0,visSig='',ft=[],lastT=0;ctl.addEventListener('change',()=>dirty=3);addEventListener('resize',()=>dirty=3);addEventListener('pointerdown',()=>dirty=8);addEventListener('click',()=>dirty=8);
+function draw(t){const sig=Object.keys(G).map(k=>G[k].visible?1:0).join('')+(S.background===skyTex?'d':'n');if(sig!==visSig){visSig=sig;R.shadowMap.needsUpdate=true}
+ const t0=performance.now();R.render(S,cam);labels();lastR=t;
+ if(lastT&&t-lastT<200){ft.push(t-lastT);if(ft.length>40){const a=ft.reduce((s,v)=>s+v,0)/ft.length;ft=[];if(a>45&&PR>.75){PR=Math.max(.75,PR-.25);R.setPixelRatio(PR);R.setSize(W(),H())}}}lastT=t}
 function loop(t){requestAnimationFrame(loop);
- if(tour){tourStep(t);R.render(S,cam);labels();return}
+ if(tour){tourStep(t);draw(t);return}
  if(anim){const k=(reduce||anim.jump)?1:Math.min(1,(t-anim.s)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.position.lerpVectors(anim.p0,anim.p1,e);ctl.target.lerpVectors(anim.t0,anim.t1,e);if(k>=1)anim=null}
- ctl.update();R.render(S,cam);labels()}
+ const moved=ctl.update();if(anim||moved||dirty>0||t-lastR>600){if(dirty>0)dirty--;draw(t)}else lastT=0}
 requestAnimationFrame(loop);
 }
 }
