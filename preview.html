@@ -738,6 +738,23 @@ function tourStep(now){const dt=Math.min(.1,(now-tour.last)/1000);tour.last=now;
  const bob=(!tour.third&&walking)?Math.sin(ph*2)*.025:0;
  if(tour.third){man.visible=true;cam.position.lerp(ct.pos,.1)}else{man.visible=false;cam.position.lerp(new THREE.Vector3(ct.pos.x,ct.pos.y+bob,ct.pos.z),.35)}
  lookTmp.lerp(look,tour.hold>0?.12:.07);cam.lookAt(lookTmp)}
+/* merge the static model into one mesh per material and group: thousands of draw calls become a few hundred, so weak laptops run smoothly */
+(function mergeStatic(){const m4=new THREE.Matrix4();
+ Object.keys(G).forEach(k=>{const grp=G[k];grp.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(grp.matrixWorld).invert();const buckets=new Map(),lines=[],rm=[];
+  grp.traverse(o=>{if(o===grp)return;
+   if(o.isLineSegments&&o.material===edgeM){const g2=o.geometry.clone();g2.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));lines.push(g2.attributes.position.array);rm.push(o);return}
+   if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.geometry.attributes.position)return;
+   if(o.children.some(c=>!(c.isLineSegments&&c.material===edgeM)))return;
+   let geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();geo.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));
+   const arr=Array.isArray(o.material),mats=arr?o.material:[o.material];const rg=arr&&geo.groups.length?geo.groups.map(q=>[q.start,q.count,q.materialIndex]):[[0,geo.attributes.position.count,0]];
+   const Pa=geo.attributes.position,Na=geo.attributes.normal,Ua=geo.attributes.uv;
+   rg.forEach(([st,ct,mi])=>{const mt=mats[mi];if(!mt)return;const key=mt.uuid+'|'+(o.castShadow?1:0);let b=buckets.get(key);if(!b){b={m:mt,c:o.castShadow,p:[],n:[],u:[]};buckets.set(key,b)}
+    for(let i=st;i<Math.min(st+ct,Pa.count);i++){b.p.push(Pa.getX(i),Pa.getY(i),Pa.getZ(i));if(Na)b.n.push(Na.getX(i),Na.getY(i),Na.getZ(i));else b.n.push(0,1,0);if(Ua)b.u.push(Ua.getX(i),Ua.getY(i));else b.u.push(0,0)}});
+   rm.push(o)});
+  rm.forEach(o=>o.parent&&o.parent.remove(o));
+  buckets.forEach(b=>{const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(b.p,3));g2.setAttribute('normal',new THREE.Float32BufferAttribute(b.n,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(b.u,2));
+   const me=new THREE.Mesh(g2,b.m);me.castShadow=b.c;me.receiveShadow=true;grp.add(me)});
+  if(lines.length){let n=0;lines.forEach(a=>n+=a.length);const all=new Float32Array(n);let o2=0;lines.forEach(a=>{all.set(a,o2);o2+=a.length});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(all,3));grp.add(new THREE.LineSegments(lg,edgeM))}})})();
 /* render on demand: draw only while something moves, so the page stays smooth; lower the resolution if frames are slow */
 let dirty=5,lastR=0,visSig='',ft=[],lastT=0;ctl.addEventListener('change',()=>dirty=3);addEventListener('resize',()=>dirty=3);addEventListener('pointerdown',()=>dirty=8);addEventListener('click',()=>dirty=8);
 function draw(t){const sig=Object.keys(G).map(k=>G[k].visible?1:0).join('')+(S.background===skyTex?'d':'n');if(sig!==visSig){visSig=sig;R.shadowMap.needsUpdate=true}
