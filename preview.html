@@ -252,7 +252,7 @@ for(let z=-26;z<-2;z+=3.2){box(-2.25,-2.15,SL,SL+.7,z-.05,z+.05,mat.dark,'ext');
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;document.fonts&&document.fonts.ready.then(()=>{d();t.needsUpdate=true});return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}))};
  const sg=mk(1.3,.3,'חדרי אירוח',44);sg.rotation.y=-Math.PI/2;sg.position.copy(P(-.95,1.95,-2.15));G.ext.add(sg);const sw=mk(1.3,.3,'עזרת נשים',44);sw.rotation.y=-Math.PI/2;sw.position.copy(P(-.95,2.8,-7.0));G.ext.add(sw);
  const sg2=mk(1.7,.42,'עזרת נשים · חדרי אירוח',36);sg2.rotation.y=Math.PI;sg2.position.copy(P(-.85,SL+1.5,-28.62));G.ext.add(sg2);box(-.9,-.8,SL,SL+1.3,-28.65,-28.6,mat.dark,'ext')}
-const stairM=M({color:0xe8dfcf,roughness:.3});
+const stairM=M({color:0xe8dfcf,roughness:.3});{const l=new THREE.PointLight(0xfff0d8,.55,11,2);l.position.copy(P(1.3,1.2,-3.9));G.base.add(l)}
 /* rooms stairwell: from the street-level door landing, a long flight down to the lower bedrooms and a short flight up; U-stair to the top floor */
 {const r1=(SL-FB)/14,t1=3.48/14,r2=(L2-SL)/5;
  for(let i=0;i<14;i++)box(.17,1.27,FB+(i+1)*r1-.35,FB+(i+1)*r1,-6.2+i*t1,-6.2+(i+1)*t1,stairM,'fb');
@@ -796,7 +796,7 @@ function go(k){const o=V[k];mode=o.m;document.getElementById('cap').textContent=
  const inside=o.m==='in';ctl.minDistance=inside?.05:6;ctl.maxDistance=inside?8:140;ctl.maxPolarAngle=inside?Math.PI*.9:Math.PI*.495;
  let t=new THREE.Vector3(...o.t),p=new THREE.Vector3(...o.p);if(inside){const dir=t.clone().sub(p).normalize();t=p.clone().add(dir.multiplyScalar(.6))}
  anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:P(p.x,p.y,p.z),t1:P(t.x,t.y,t.z),s:performance.now(),jump:inside||anim===null};
- S.fog.near=inside?60:90;cam.near=inside?.1:.5;cam.updateProjectionMatrix();
+ S.fog.near=inside?60:90;hemi.intensity=inside?.5:.3;cam.near=inside?.1:.5;cam.updateProjectionMatrix();
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k))}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 {const nb=document.getElementById('nightBtn');nb.addEventListener('click',()=>{setNight(!night);nb.setAttribute('aria-pressed',night)})}
@@ -829,11 +829,12 @@ const tb=document.getElementById('tourBtn'),tp=document.getElementById('tourPaus
 const tcap=document.getElementById('tcap'),tprog=document.getElementById('tprog');let capT=null;
 function say(t){if(!t)return;tcap.textContent=t;tcap.style.opacity=1;clearTimeout(capT);capT=setTimeout(()=>tcap.style.opacity=0,3800)}
 const CEN=P(8.9,2.5,-13.5);
-function stopTour(){tour=null;man.visible=false;ctl.enabled=true;tb.textContent='▶ התחל סיור';tprog.style.width='0';tcap.style.opacity=0;go('front')}
+function stopTour(){tour=null;hemi.intensity=.3;man.visible=false;ctl.enabled=true;tb.textContent='▶ התחל סיור';tprog.style.width='0';tcap.style.opacity=0;go('front')}
 tb.addEventListener('click',()=>{if(tour){stopTour();return}
  Object.keys(G).forEach(g=>G[g].visible=true);mode='in';cam.near=.1;cam.updateProjectionMatrix();ctl.enabled=false;anim=null;man.visible=true;
  tour={phase:'intro',pt:0,d:0,seg:0,hold:0,holdT:0,last:performance.now(),paused:false,third:tc.getAttribute('aria-pressed')==='true',look:null,pan:0,cpos:cam.position.clone()};
- lookTmp.copy(CEN);tb.textContent='■ עצור סיור';say('סיור בבית הכנסת')});
+ lookTmp.copy(CEN);hemi.intensity=.5;tb.textContent='■ עצור סיור';say('סיור בבית הכנסת')});
+window.__dbg.pose=(i,k)=>{const sg=segs[i];tour.d=sg.t0+sg.len*k;const ct=camTarget(walkerPose(),0);cam.position.copy(ct.pos);cam.lookAt(ct.look);R.render(S,cam)};window.__dbg.segs=segs;
 window.__dbg.jump=i=>{if(!tour)tb.click();tour.phase='walk';tour.seg=i;tour.d=segs[i].t0;tour.hold=0};window.__dbg.TW=TW;window.__dbg.tourObj=()=>tour;
 tp.addEventListener('click',()=>{if(!tour)return;tour.paused=!tour.paused;tp.setAttribute('aria-pressed',tour.paused);tp.textContent=tour.paused?'המשך':'השהה'});
 tc.addEventListener('click',()=>{const on=tc.getAttribute('aria-pressed')!=='true';tc.setAttribute('aria-pressed',on);tc.textContent=on?'מבט מהעיניים':'מבט מאחורי הדמות';if(tour)tour.third=on});
