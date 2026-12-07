@@ -793,7 +793,7 @@ const memM=M({map:memTex,roughness:.5}),corkM=M({color:0xb08a5a,roughness:1});
  plaque(g,12.33,1.25,zB+.35,Math.PI/2)}
 /* ---------- a warm interior reflection for every gold finish, so gold reads as gold and not as pale yellow ---------- */
 {const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene(),c=document.createElement('canvas');c.width=16;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
- gr.addColorStop(0,'#fff1d2');gr.addColorStop(.35,'#c9a26a');gr.addColorStop(.6,'#6b4a2a');gr.addColorStop(1,'#2a1a10');x.fillStyle=gr;x.fillRect(0,0,16,256);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+ gr.addColorStop(0,'#fff8e8');gr.addColorStop(.4,'#f0d49a');gr.addColorStop(.7,'#b08a58');gr.addColorStop(1,'#6a4c2c');x.fillStyle=gr;x.fillRect(0,0,16,256);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
  es.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,16),new THREE.MeshBasicMaterial({map:tx,side:THREE.BackSide})));
  for(let k=0;k<10;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,8),new THREE.MeshBasicMaterial({color:0xfff6e0}));b.position.set(Math.cos(k*.63)*30,14+(k%3)*6,Math.sin(k*.63)*30);es.add(b)}
  window.__warmEnv=pm.fromScene(es,.03).texture}
@@ -850,7 +850,7 @@ const V={
  hall:{c:'אולם השמחות',p:[1.2,-0.7,-22.8],t:[10,-1.2,-11],m:'in'},
  lobby:{c:'השערים והמדרגות מקרוב',p:[6.5,2.0,-31.5],t:[1.8,.6,-26],m:'in'},
  corridor:{c:'מסדרון החדרים',p:[2.9,L2+1.6,-5.65],t:[17,L2+1.3,-5.65],m:'in'},
- kitchen:{c:'מטבח ההגשה',p:[7.3,FB+1.6,-22.6],t:[10.6,FB+.9,-26],m:'in'},
+ kitchen:{c:'מטבח ההגשה',p:[8.9,FB+1.6,-22.45],t:[9.8,FB+.9,-26],m:'in'},
  coffee:{c:'חדר הקפה',p:[5.6,E+1.6,-21.0],t:[2.3,E+1.0,-22.8],m:'in'},
  wc:{c:'חדר הרחצה ונטילת ידיים',p:[16.8,E+1.6,-21.1],t:[12.3,E+1.2,-22.3],m:'in'},
  room:{c:'חדר אירוח',p:[10.1,L2+1.5,-4.9],t:[10.1,L2+.6,-0.8],m:'in'},
@@ -949,7 +949,7 @@ function tourStep(now){const dt=Math.min(.1,(now-tour.last)/1000);tour.last=now;
    const me=new THREE.Mesh(g2,b.m);me.castShadow=b.c;me.receiveShadow=true;grp.add(me)});
   if(lines.length){let n=0;lines.forEach(a=>n+=a.length);const all=new Float32Array(n);let o2=0;lines.forEach(a=>{all.set(a,o2);o2+=a.length});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(all,3));grp.add(new THREE.LineSegments(lg,edgeM))}})})();
 /* calmer sky reflections on matte surfaces, full reflections on metal and glass */
-S.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial){const c=m.color,warm=c.r-c.b>.15;m.envMapIntensity=m.transparent?1:m.metalness>.5?(warm?1:.5):.45;if(m.metalness>.5&&warm&&window.__warmEnv){m.envMap=window.__warmEnv;m.envMapIntensity=1.35;m.needsUpdate=true}}})});
+S.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial){const c=m.color,warm=c.r-c.b>.15;m.envMapIntensity=m.transparent?1:m.metalness>.5?(warm?1:.5):.45;if(m.metalness>.5&&warm&&window.__warmEnv){m.envMap=window.__warmEnv;m.envMapIntensity=1.6;m.needsUpdate=true}}})});
 window.__dbg.ctl=ctl;
 /* render on demand: draw only while something moves, so the page stays smooth; lower the resolution if frames are slow */
 let dirty=5,lastR=0,visSig='',ft=[],lastT=0;ctl.addEventListener('change',()=>dirty=3);addEventListener('resize',()=>dirty=3);addEventListener('pointerdown',()=>dirty=8);addEventListener('click',()=>dirty=8);
