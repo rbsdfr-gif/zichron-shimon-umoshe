@@ -166,7 +166,7 @@ function inst(geo,m,list,g){const im=new THREE.InstancedMesh(geo,m,list.length);
 for(const f of ['b','e','s']){
  /* stone only on faces that are really outside; plaster on every face inside the building */
  for(const [x0,x1,y0,y1,z0,z1,ext] of SCENE[f].w){let m=mat.plaster;
-  if(ext){if(z1<=-23.6)m=mat.stone;else{const S=mat.stone,Pl=mat.plaster,out=[x1>17.75,x0<.05,false,false,z1>-.05,z0<-23.8];m=out.some(v=>v)?out.map(v=>v?S:Pl):Pl;if(Array.isArray(m)){if(out[0]||out[1]){m[4]=m[5]=S}else{m[0]=m[1]=S}}}}
+  if(ext){if(z1<=-23.6)m=mat.stone;else{const S=mat.stone,Pl=mat.plaster,alongZ=(x1-x0)<(z1-z0),out=alongZ?[x1>17.75,x0<.05,false,false,false,false]:[false,false,false,false,z1>-.05,z0<-23.8];if(out.some(v=>v)){m=out.map(v=>v?S:Pl);if(alongZ){m[4]=m[5]=S}else{m[0]=m[1]=S}}}}
   box(x0,x1,y0,y1,z0,z1,m,f,{cast:!!ext,edge:!!ext&&m!==mat.plaster})}
  for(const [a,b,ya,yb,c,ax,kind] of SCENE[f].g){
   const thick=0.06,mk=(m)=>ax?box(a,b,ya,yb,c-thick/2,c+thick/2,m,f):box(c-thick/2,c+thick/2,ya,yb,a,b,m,f);
