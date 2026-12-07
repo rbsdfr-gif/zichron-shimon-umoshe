@@ -123,7 +123,7 @@ const parTex=canvasTex(256,512,(x)=>{x.fillStyle='#5e0f1c';x.fillRect(0,0,256,51
  x.fillStyle='#d4af5a';x.beginPath();x.moveTo(78,190);x.lineTo(84,130);x.lineTo(104,165);x.lineTo(128,118);x.lineTo(152,165);x.lineTo(172,130);x.lineTo(178,190);x.closePath();x.fill();x.fillRect(76,192,104,14);
  x.font='700 34px "Frank Ruhl Libre", serif';x.textAlign='center';x.direction='rtl';x.fillText('כתר תורה',128,262);
  x.font='500 22px "Frank Ruhl Libre", serif';x.fillText('לזכר נשמת',128,330);x.fillText('שמעון ומשה',128,362)},false);
-const mahTex=canvasTex(256,256,(x)=>{x.fillStyle='#74371f';x.fillRect(0,0,256,256);x.filter='blur(1.2px)';for(let i=0;i<110;i++){x.strokeStyle=rnd()<.5?`rgba(58,24,12,${.1+rnd()*.15})`:`rgba(150,80,50,${.08+rnd()*.12})`;x.lineWidth=1+rnd()*3;const y=rnd()*256;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+rnd()*10-5,170,y+rnd()*10-5,256,y);x.stroke()}});
+const mahTex=canvasTex(256,256,(x)=>{x.fillStyle='#74371f';x.fillRect(0,0,256,256);x.filter='blur(1.2px)';for(let i=0;i<110;i++){x.strokeStyle=rnd()<.5?`rgba(58,24,12,${.05+rnd()*.08})`:`rgba(150,80,50,${.04+rnd()*.07})`;x.lineWidth=1+rnd()*2;const y=rnd()*256;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+rnd()*10-5,170,y+rnd()*10-5,256,y);x.stroke()}});
 const carveTex=canvasTex(256,512,(x)=>{x.fillStyle='#6e3220';x.fillRect(0,0,256,512);x.strokeStyle='#3a160c';x.lineWidth=10;x.strokeRect(8,8,240,496);
  const scroll=(cx,cy,r,s)=>{x.beginPath();for(let a=0;a<9;a+=.15){const rr=r*(1-a/10);x.lineTo(cx+Math.cos(a*s)*rr,cy+Math.sin(a*s)*rr)}x.stroke()};
  x.lineCap='round';[['#3e180d',9],['#b06a45',4]].forEach(([c,w],k)=>{x.strokeStyle=c;x.lineWidth=w;const o=k?-1.5:1.5;
@@ -539,7 +539,7 @@ const T=[[1.55,2.25],[1.55,4.95],[1.55,7.65],[1.55,10.35],[4.45,3.8],[4.45,6.55]
 {const clothM=M({color:0x8f8a85,roughness:.92});inst(new THREE.CylinderGeometry(.92,.98,.76,40,1,true).translate(0,.38,0),clothM,T.map(([x,z])=>[x,FB,z]),'fb');
  inst(new THREE.CylinderGeometry(.92,.92,.02,40).translate(0,.76,0),clothM,T.map(([x,z])=>[x,FB,z]),'fb')}
 const seats=[];T.forEach(([x,z])=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2+.31,sx=x+Math.cos(a)*1.22,sz=z+Math.sin(a)*1.22;seats.push([sx,FB,sz,Math.atan2(x-sx,z-sz)])}});
-const goldC=M({color:0xc99a34,metalness:1,roughness:.3}),blk=goldC;
+const goldC=M({color:0xf0c45a,metalness:1,roughness:.22}),blk=goldC;
 inst(new THREE.BoxGeometry(.44,.05,.42).translate(0,.46,0),blk,seats,'fb');
 for(let k=0;k<5;k++)inst(new THREE.BoxGeometry(.025,.5,.025).translate(-.18+k*.09,.73,-.19),goldC,seats,'fb');
 inst(new THREE.BoxGeometry(.46,.06,.05).translate(0,.99,-.2),goldC,seats,'fb');inst(new THREE.BoxGeometry(.46,.015,.44).translate(0,.435,0),goldC,seats,'fb');

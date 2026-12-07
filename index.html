@@ -55,7 +55,7 @@ td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="grp"><h2>פתיחת קומות</h2><div class="row">
 <button data-v="cutB">מרתף – אולם</button><button data-v="cutE">קומת כניסה</button><button data-v="cutS">קומה שנייה</button></div></div>
 <div class="grp"><h2>מבפנים</h2><div class="row">
-<button data-v="lobby">שערים ומדרגות</button><button data-v="bm">בית המדרש</button><button data-v="aron">ארון הקודש</button><button data-v="ezrat">עזרת נשים</button><button data-v="hall">אולם שמחות</button><button data-v="room">חדר אירוח</button></div></div>
+<button data-v="lobby">שערים ומדרגות</button><button data-v="bm">בית המדרש</button><button data-v="aron">ארון הקודש</button><button data-v="ezrat">עזרת נשים</button><button data-v="hall">אולם שמחות</button><button data-v="corridor">מסדרון החדרים</button><button data-v="coffee">חדר קפה</button><button data-v="wc">נטילת ידיים</button><button data-v="kitchen">מטבח</button><button data-v="room">חדר אירוח</button></div></div>
 </div>
 </div>
 <div class="band" style="padding-top:10px">
@@ -123,7 +123,7 @@ const parTex=canvasTex(256,512,(x)=>{x.fillStyle='#5e0f1c';x.fillRect(0,0,256,51
  x.fillStyle='#d4af5a';x.beginPath();x.moveTo(78,190);x.lineTo(84,130);x.lineTo(104,165);x.lineTo(128,118);x.lineTo(152,165);x.lineTo(172,130);x.lineTo(178,190);x.closePath();x.fill();x.fillRect(76,192,104,14);
  x.font='700 34px "Frank Ruhl Libre", serif';x.textAlign='center';x.direction='rtl';x.fillText('כתר תורה',128,262);
  x.font='500 22px "Frank Ruhl Libre", serif';x.fillText('לזכר נשמת',128,330);x.fillText('שמעון ומשה',128,362)},false);
-const mahTex=canvasTex(256,256,(x)=>{x.fillStyle='#74371f';x.fillRect(0,0,256,256);x.filter='blur(1.2px)';for(let i=0;i<110;i++){x.strokeStyle=rnd()<.5?`rgba(58,24,12,${.1+rnd()*.15})`:`rgba(150,80,50,${.08+rnd()*.12})`;x.lineWidth=1+rnd()*3;const y=rnd()*256;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+rnd()*10-5,170,y+rnd()*10-5,256,y);x.stroke()}});
+const mahTex=canvasTex(256,256,(x)=>{x.fillStyle='#74371f';x.fillRect(0,0,256,256);x.filter='blur(1.2px)';for(let i=0;i<110;i++){x.strokeStyle=rnd()<.5?`rgba(58,24,12,${.05+rnd()*.08})`:`rgba(150,80,50,${.04+rnd()*.07})`;x.lineWidth=1+rnd()*2;const y=rnd()*256;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(80,y+rnd()*10-5,170,y+rnd()*10-5,256,y);x.stroke()}});
 const carveTex=canvasTex(256,512,(x)=>{x.fillStyle='#6e3220';x.fillRect(0,0,256,512);x.strokeStyle='#3a160c';x.lineWidth=10;x.strokeRect(8,8,240,496);
  const scroll=(cx,cy,r,s)=>{x.beginPath();for(let a=0;a<9;a+=.15){const rr=r*(1-a/10);x.lineTo(cx+Math.cos(a*s)*rr,cy+Math.sin(a*s)*rr)}x.stroke()};
  x.lineCap='round';[['#3e180d',9],['#b06a45',4]].forEach(([c,w],k)=>{x.strokeStyle=c;x.lineWidth=w;const o=k?-1.5:1.5;
@@ -530,7 +530,7 @@ const eb=[],ebk=[];ecols.forEach(([a,b])=>erows.forEach(z=>{eb.push([(a+b)/2,0,z
 inst(new THREE.BoxGeometry(1,.05,.38).translate(0,.45,0),mat.mah,eb,'fm');inst(new THREE.BoxGeometry(1,.09,.03).translate(0,.66,0),mat.mah,ebk,'fm');inst(new THREE.BoxGeometry(1,.09,.03).translate(0,.86,0),mat.mah,ebk,'fm');
 {const lg=[];eb.forEach(b=>{const h=b[4]/2-.06;[[-h,-.14],[h,-.14],[-h,.14],[h,.14]].forEach(([a,c])=>lg.push([b[0]+a,0,b[2]+c,0]))});inst(new THREE.BoxGeometry(.05,.45,.05).translate(0,.22,0),mat.mah,lg,'fm');
  const ps=[];ebk.forEach(b=>{const h=b[4]/2-.06;ps.push([b[0]-h,0,b[2],0],[b[0]+h,0,b[2],0])});inst(new THREE.BoxGeometry(.05,.5,.04).translate(0,.68,0),mat.mah,ps,'fm')}
-lamp(9.5,3.6,-8.6,'fm',.55);lamp(14.5,3.6,-8.6,'fm',.55,false);
+{const l=new THREE.PointLight(0xffe2b0,.55,16,2);l.position.copy(P(11.5,3.3,-8.6));G.fm.add(l)}
 /* event hall: 9 square tables of 12 each side, square dance floor, mechitza */
 const HZ=-23.73,HX=0.15;
 /* round tables of 10, 11 on each side (220 seats), as in the reference picture */
@@ -539,7 +539,7 @@ const T=[[1.55,2.25],[1.55,4.95],[1.55,7.65],[1.55,10.35],[4.45,3.8],[4.45,6.55]
 {const clothM=M({color:0x8f8a85,roughness:.92});inst(new THREE.CylinderGeometry(.92,.98,.76,40,1,true).translate(0,.38,0),clothM,T.map(([x,z])=>[x,FB,z]),'fb');
  inst(new THREE.CylinderGeometry(.92,.92,.02,40).translate(0,.76,0),clothM,T.map(([x,z])=>[x,FB,z]),'fb')}
 const seats=[];T.forEach(([x,z])=>{for(let k=0;k<10;k++){const a=k/10*Math.PI*2+.31,sx=x+Math.cos(a)*1.22,sz=z+Math.sin(a)*1.22;seats.push([sx,FB,sz,Math.atan2(x-sx,z-sz)])}});
-const goldC=M({color:0xc99a34,metalness:1,roughness:.3}),blk=goldC;
+const goldC=M({color:0xf0c45a,metalness:1,roughness:.22}),blk=goldC;
 inst(new THREE.BoxGeometry(.44,.05,.42).translate(0,.46,0),blk,seats,'fb');
 for(let k=0;k<5;k++)inst(new THREE.BoxGeometry(.025,.5,.025).translate(-.18+k*.09,.73,-.19),goldC,seats,'fb');
 inst(new THREE.BoxGeometry(.46,.06,.05).translate(0,.99,-.2),goldC,seats,'fb');inst(new THREE.BoxGeometry(.46,.015,.44).translate(0,.435,0),goldC,seats,'fb');
@@ -631,7 +631,7 @@ const bxp=px=>(px*1.2-1378.32)*0.01764+17.8,bzp=py=>(py*1.2-1897.2)*0.01764;
 table('fm',ex(445),ex(500),0,ez(560),ez(590));chair('fm',ex(472),0,ez(545),0);
 {const me=new THREE.Mesh(new THREE.BoxGeometry(.35,2.2,1.4),[mat.wood,mat.books,mat.wood,mat.wood,mat.wood,mat.wood]);me.position.copy(P(ex(437)+.18,1.1,ez(620)));G.fm.add(me)}
 [1078,1120,1162,1205,1245].forEach(px=>toilet('fm',ex(px),0,ez(535),0));toilet('fm',ex(1037),0,ez(560),Math.PI/2);
-[1115,1150,1185,1220].forEach(px=>urinal('fm',ex(px),0,ez(668),Math.PI));sink('fm',ex(1040),0,ez(640),Math.PI/2);sink('fm',ex(1040),0,ez(640)+.65,Math.PI/2);
+[1115,1150,1185,1220].forEach(px=>urinal('fm',ex(px),0,ez(668),Math.PI));
 toilet('fm',ex(455),0,ez(1275),Math.PI/2);toilet('fm',ex(455),0,ez(1320),Math.PI/2);sink('fm',ex(560),0,ez(1222),-Math.PI/2);sink('fm',ex(560),0,ez(1262),-Math.PI/2);
 /* ---------- after the Gur Ashdod visualizations: marble lobby, coffee room and serving kitchen ---------- */
 const veinTex=(base,vein,n)=>canvasTex(512,512,(x)=>{x.fillStyle=base;x.fillRect(0,0,512,512);
@@ -680,8 +680,8 @@ function lining(g,m,ax,c,s,a,b,y0,y1,skirt){const t=.015;if(ax)box(a,b,y0,y1,s>0
  goldCh(g,8.92,-22.0,C,3.55,1.15);
  /* ornate mahogany doors: double door into the beit midrash (opened), kitchenette and toilets (closed) */
  doorLeaf(g,8.05,0,-20.3,.9,2.55,-1.62);doorLeaf(g,9.849,0,-20.3,.9,2.55,-1.52);casing(g,8.05,9.849,0,2.6,-20.667,1,-1);
- doorLeaf(g,6.058,0,-22.25,.8,2.08,-Math.PI/2);casing(g,-22.25,-21.45,0,2.1,6.122,0,1);
- doorLeaf(g,11.738,0,-21.642,.69,2.08,-Math.PI/2);casing(g,-21.642,-20.95,0,2.1,11.672,0,-1);
+ doorLeaf(g,6.058,0,-22.25,.8,2.08,Math.PI);casing(g,-22.25,-21.45,0,2.1,6.122,0,1);
+ doorLeaf(g,11.738,0,-21.642,.69,2.08,0);casing(g,-21.642,-20.95,0,2.1,11.672,0,-1);
  /* marble wash basin with gold taps in the niche, framed tablets, crystal sconces */
  box(11.72,12.171,.78,.98,-22.95,-21.95,marbleFl,g);box(11.74,12.15,.95,.985,-22.9,-22.0,M({color:0xcfc8bd,roughness:.2}),g);box(11.72,12.171,.0,.78,-22.95,-21.95,marbleL,g);
  [-22.68,-22.22].forEach(z=>{box(12.07,12.171,1.12,1.16,z-.025,z+.025,mat.gold,g);box(12.05,12.09,1.0,1.16,z-.02,z+.02,mat.gold,g)});
@@ -735,7 +735,7 @@ for(const f of ['b','e','s'])for(const [a,b,ya,yb,c,ax,kind] of SCENE[f].g){if(k
  if(ax&&c<-23.5)plaque('ext',m,y,-23.885,Math.PI);else if(ax&&c>-.2)plaque('ext',m,y,.035,0);else if(!ax&&c<.2)plaque('ext',-.035,y,m,-Math.PI/2);else if(!ax&&c>17.6)plaque('ext',17.835,y,m,Math.PI/2)}
 /* inside the beit midrash and ezrat nashim, under each window */
 [[-19.3],[-17.4],[-15.5],[-13.6],[-11.9]].forEach(([z])=>{plaque('fm',.18,.55,z,Math.PI/2);if(z<-17||z>-14)plaque('fm',17.615,.55,z,-Math.PI/2)});
-[-9.6,-7.6].forEach(z=>{plaque('fm',.165,.7,z,Math.PI/2);plaque('fm',17.63,.7,z,-Math.PI/2)});
+[-9.6,-7.6].forEach(z=>{plaque('fm',.165,.7,z,Math.PI/2);plaque('fm',17.6,.7,z,-Math.PI/2)});
 /* aron kodesh and amud */
 {const zc=(ez(860)+ez(955))/2;plaque('fm',16.185,.16,zc,-Math.PI/2,1.3);plaque('fm',16.235,.75,(ez(1040)+ez(1085))/2,-Math.PI/2,.9)}
 /* gates and entrances */
@@ -749,6 +749,67 @@ plaque('fm',7.55,1.5,-20.685,Math.PI);plaque('fm',6.14,1.3,-21.0,Math.PI/2);
  post(2.8,-27.7,SL);plaque('ext',2.8,SL+1.1,-27.735,Math.PI);
  plaque('b',.75,FB+1.5,-23.875,Math.PI);plaque('e',.16,1.4,-8.2,Math.PI/2);
  plaque('fb',2.435,1.45,-2.15,-Math.PI/2);plaque('fe',2.435,L2+1.45,-4.55,-Math.PI/2);plaque('fs',2.435,L3+1.45,-4.75,-Math.PI/2)}
+/* ---------- corridors of the guest rooms, after the Ginot David memorial lobby: light marble walls over a dark marble dado,
+   marble floor with dark inlays, carved mahogany doors with pediments, downlights, small gold chandeliers, a memorial board ---------- */
+const darkMarble=M({map:veinTex('#4a4636','rgba(230,215,170,A)',34),roughness:.15,metalness:.03}),lightMarble=M({map:veinTex('#efe6d6','rgba(170,140,95,A)',22),roughness:.12,metalness:.03});
+const memTex=canvasTex(512,640,(x)=>{x.fillStyle='#e9dcc0';x.fillRect(0,0,512,640);x.fillStyle='#4a2414';x.textAlign='center';x.direction='rtl';x.font='700 34px "Frank Ruhl Libre", serif';x.fillText('לעילוי נשמת',256,70);
+ for(let r=0;r<9;r++)for(let c=0;c<4;c++){const px=40+c*110,py=110+r*56;x.fillStyle='#141414';x.fillRect(px,py,100,46);x.strokeStyle='#c9a24e';x.lineWidth=2;x.strokeRect(px+3,py+3,94,40);x.fillStyle='#d9b35e';x.font='600 13px "Frank Ruhl Libre", serif';x.fillText('נשמת',px+50,py+19);x.fillText('.........',px+50,py+36)}},false);
+const memM=M({map:memTex,roughness:.5}),corkM=M({color:0xb08a5a,roughness:1});
+[['fb',FB,.533],['fe',L2,3.867],['fs',L3,7.49]].forEach(([g,y,top])=>{const D=[[2.63,3.4],[7.48,8.27],[8.68,9.53],[13.62,14.37],[14.79,15.58]],Z0=-6.25,Z1=-5.101,X0=2.55,X1=17.648,H=top-.01;
+ const wall=(ax,c,s,a,b,y0,y1)=>{if(y0<y+.9){lining(g,darkMarble,ax,c,s,a,b,y0,Math.min(y1,y+.9),true);if(y1>y+.9){lining(g,lightMarble,ax,c,s,a,b,y+.9,y1,false);if(ax)box(a,b,y+.88,y+.93,s>0?c:c-.03,s>0?c+.03:c,mat.mah,g)}}else lining(g,lightMarble,ax,c,s,a,b,y0,y1,false)};
+ wall(1,Z0,1,X0,X1,y,H);let x=X0;D.forEach(([a,b])=>{wall(1,Z1,-1,x,a,y,H);wall(1,Z1,-1,a,b,y+2.1,H);x=b});wall(1,Z1,-1,x,X1,y,H);wall(0,X1,-1,Z0,Z1,y,H);
+ box(X0,X1,y,y+.012,Z0,Z1,lightMarble,g);for(let k=3.6;k<17;k+=3.2)box(k,k+1.4,y+.012,y+.016,-5.95,-5.4,darkMarble,g);box(X0,X1,y+.012,y+.016,Z0+.04,Z0+.12,darkMarble,g);box(X0,X1,y+.012,y+.016,Z1-.12,Z1-.04,darkMarble,g);
+ /* gypsum: perimeter band with a lit cove and rows of downlights */
+ box(X0,X1,H-.18,H,Z0,Z0+.28,mat.ceil,g);box(X0,X1,H-.18,H,Z1-.28,Z1,mat.ceil,g);box(X0,X1,H-.2,H-.18,Z0+.26,Z0+.29,ledM,g);box(X0,X1,H-.2,H-.18,Z1-.29,Z1-.26,ledM,g);
+ for(let k=3.0;k<17.4;k+=.7)[Z0+.14,Z1-.14].forEach(z=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.012,10),mat.lamp);place(d,g,k,H-.19,z)});
+ [6.0,11.6,16.4].forEach(cx=>goldCh(g,cx,(Z0+Z1)/2,H,H-.75,.55));
+ /* doors: carved mahogany with pediments; the first one stands open for the tour */
+ D.forEach(([a,b],i)=>{doorLeaf(g,a,y,-5.05,b-a,2.08,i===0?-Math.PI/2:0);casing(g,a,b,y,2.1,Z1,1,-1);plaque(g,(a+b)/2,y+2.55,Z1-.05,Math.PI,.8);
+  const rn=new THREE.Mesh(new THREE.PlaneGeometry(.22,.12),plaqueM);place(rn,g,b+.25,y+1.5,Z1-.02,Math.PI)});
+ /* memorial board in an arched mahogany frame, and a notice board */
+ {const cx=10.6,w=1.7,h=1.9,yb=y+.55;box(cx-w/2-.12,cx+w/2+.12,yb-.1,yb+h,Z0,Z0+.06,mat.mah,g);const ar=new THREE.Mesh(new THREE.CircleGeometry(w/2+.12,32,0,Math.PI),mat.mah);place(ar,g,cx,yb+h,Z0+.06,0);
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(w,h),memM);place(bd,g,cx,yb+h/2,Z0+.065,0);const tf=new THREE.Mesh(new THREE.TorusGeometry(w/2+.06,.03,6,32,Math.PI),mat.gold);place(tf,g,cx,yb+h,Z0+.07,0)}
+ box(4.8,5.9,y+1.2,y+2.0,Z0,Z0+.03,corkM,g);box(4.75,5.95,y+1.15,y+1.2,Z0,Z0+.05,mat.mah,g);box(4.75,5.95,y+2.0,y+2.08,Z0,Z0+.05,mat.mah,g);box(4.72,4.8,y+1.15,y+2.08,Z0,Z0+.05,mat.mah,g);box(5.9,5.98,y+1.15,y+2.08,Z0,Z0+.05,mat.mah,g);
+ [[5.0,1.75,.25],[5.35,1.6,.3],[5.65,1.75,.2]].forEach(([px,py,w])=>box(px,px+w,y+py-.15,y+py+.15,Z0+.03,Z0+.035,M({color:0xf6f3ea}),g))});
+/* ---------- men's washroom on the entry floor, after the Beit Matat netilat yadayim station: white marble with gold veins,
+   a marble trough with gold taps under an arched backsplash and an oval mirror, a slatted wood wall with light lines ---------- */
+{const g='fm',wm=M({map:veinTex('#f4f1ec','rgba(185,150,85,A)',18),roughness:.1,metalness:.03}),L=(...a)=>lining(g,wm,...a,false);
+ L(0,12.288,1,-23.149,-20.652,0,4.99);L(1,-20.652,-1,12.288,17.648,0,4.99);L(0,17.648,-1,-23.7,-20.652,0,4.99);L(1,-23.149,1,12.288,13.139,0,4.99);
+ L(1,-23.7,1,13.287,17.648,0,1.6);L(1,-23.7,1,13.287,17.648,2.4,4.99);L(1,-23.7,1,14.2,15.6,1.6,2.4);L(1,-23.7,1,16.8,17.648,1.6,2.4);
+ box(12.288,17.648,0,.012,-23.7,-20.652,M({map:veinTex('#e3ddd2','rgba(120,110,95,A)',20),roughness:.12}),g);
+ /* toilet cubicles in mahogany */
+ [13.18,13.92,14.66,15.42,16.15,16.9].forEach(x=>box(x-.02,x+.02,.12,2.1,-23.68,-22.3,mat.mah,g));
+ [13.55,14.29,15.03,15.8,16.52].forEach((x,i)=>{box(x-.33,x+.33,.12,2.1,-22.32,-22.28,mat.mah,g);box(x+.22,x+.28,1.0,1.12,-22.27,-22.25,mat.gold,g)});
+ box(13.15,16.93,2.1,2.16,-23.68,-22.26,mat.mah,g);
+ /* netilat yadayim station on the wall by the entrance */
+ const zA=-22.75,zB=-21.7,zc=(zA+zB)/2;box(12.29,12.62,.82,.9,zA,zB,wm,g);const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.12,.8,4,1),wm);base.rotation.y=Math.PI/4;base.scale.set(1,1,(zB-zA)/.34);place(base,g,12.42,.42,zc);
+ box(12.34,12.6,.86,.905,zA+.05,zB-.05,M({color:0xd8d4cc,roughness:.2}),g);
+ [zc-.39,zc-.13,zc+.13,zc+.39].forEach(z=>{box(12.3,12.34,.9,1.18,z-.015,z+.015,mat.gold,g);box(12.3,12.42,1.15,1.18,z-.015,z+.015,mat.gold,g);box(12.4,12.42,1.08,1.18,z-.012,z+.012,mat.gold,g)});
+ const sh=new THREE.Shape();sh.moveTo(-.55,0);sh.lineTo(-.55,.42);sh.bezierCurveTo(-.4,.42,-.3,.5,-.25,.62);sh.absarc(0,.62,.25,Math.PI,0,true);sh.bezierCurveTo(.3,.5,.4,.42,.55,.42);sh.lineTo(.55,0);sh.lineTo(-.55,0);
+ const bs=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false}),wm);place(bs,g,12.3,.9,zc,Math.PI/2);
+ const mr=new THREE.Mesh(new THREE.CircleGeometry(.18,32),mat.glass);mr.scale.y=1.3;place(mr,g,12.335,1.52,zc,Math.PI/2);const mf=new THREE.Mesh(new THREE.TorusGeometry(.19,.018,6,32),mat.gold);mf.scale.y=1.3;place(mf,g,12.338,1.52,zc,Math.PI/2);
+ const sl=M({map:canvasTex(256,64,(x)=>{for(let i=0;i<16;i++){x.fillStyle=`hsl(30,${42+rnd()*8}%,${56+rnd()*6}%)`;x.fillRect(i*16,0,13,64);x.fillStyle='#3e2a1a';x.fillRect(i*16+13,0,3,64)}}),roughness:.6});
+ box(12.3,12.34,1.95,4.99,zA,zB,sl,g);[zc-.3,zc,zc+.3].forEach(z=>box(12.34,12.35,2.1,4.9,z-.012,z+.012,ledM,g));
+ plaque(g,12.33,1.25,zB+.35,Math.PI/2)}
+/* ---------- a warm interior reflection for every gold finish, so gold reads as gold and not as pale yellow ---------- */
+{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene(),c=document.createElement('canvas');c.width=16;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);
+ gr.addColorStop(0,'#fff1d2');gr.addColorStop(.35,'#c9a26a');gr.addColorStop(.6,'#6b4a2a');gr.addColorStop(1,'#2a1a10');x.fillStyle=gr;x.fillRect(0,0,16,256);const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+ es.add(new THREE.Mesh(new THREE.SphereGeometry(40,32,16),new THREE.MeshBasicMaterial({map:tx,side:THREE.BackSide})));
+ for(let k=0;k<10;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,8),new THREE.MeshBasicMaterial({color:0xfff6e0}));b.position.set(Math.cos(k*.63)*30,14+(k%3)*6,Math.sin(k*.63)*30);es.add(b)}
+ window.__warmEnv=pm.fromScene(es,.03).texture}
+
+
+/* ---------- ezrat nashim, after the Ginot David women's gallery: marble floor and dado, cream walls, coffered ceiling with downlights ---------- */
+{const g='fm';box(4.31,17.648,0,.012,-10.75,-6.45,lightMarble,g);box(.146,4.31,0,.012,-8.45,-6.45,lightMarble,g);
+ const W2=[[-10.2,-9.0],[-8.2,-7.0]];lining(g,darkMarble,0,17.648,-1,-10.75,-6.45,0,.95,true);box(17.6,17.648,.93,1.0,-10.75,-6.45,mat.mah,g);
+ let z=-10.75;W2.forEach(([a,b])=>{lining(g,mat.plaster,0,17.648,-1,z,a,1.0,4.99,false);lining(g,mat.plaster,0,17.648,-1,a,b,2.4,4.99,false);z=b});lining(g,mat.plaster,0,17.648,-1,z,-6.45,1.0,4.99,false);
+ lining(g,darkMarble,1,-6.45,-1,.146,17.648,0,.95,true);box(.146,17.648,.93,1.0,-6.48,-6.45,mat.mah,g);lining(g,mat.plaster,1,-6.45,-1,.146,17.648,1.0,4.99,false);
+ const C=4.99,S=4.5,x0=5.4,x1=17.0,z0=-10.2,z1=-6.95;box(4.31,17.648,S,C,-10.75,z0,mat.ceil,g);box(.146,17.648,S,C,z1,-6.45,mat.ceil,g);box(4.31,x0,S,C,z0,z1,mat.ceil,g);box(x1,17.648,S,C,z0,z1,mat.ceil,g);
+ [[x0,x1,z0,z0+.03],[x0,x1,z1-.03,z1],[x0,x0+.03,z0,z1],[x1-.03,x1,z0,z1]].forEach(([a,b,c,d])=>box(a,b,S-.02,S,c,d,ledM,g));
+ const dt=canvasTex(256,256,(x)=>{x.fillStyle='#efe5d2';x.fillRect(0,0,256,256);x.fillStyle='#fffaf0';for(let i=0;i<8;i++)for(let j=0;j<8;j++){x.beginPath();x.arc(16+i*32,16+j*32,4,0,7);x.fill()}x.strokeStyle='rgba(150,120,80,.4)';x.lineWidth=2;x.beginPath();x.ellipse(128,128,110,70,0,0,7);x.stroke()});dt.repeat.set(6,2);
+ const pn=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0,z1-z0),M({map:dt,roughness:.85}));pn.rotation.x=Math.PI/2;place(pn,g,(x0+x1)/2,C-.005,(z0+z1)/2);
+ for(let x=5.0;x<17.4;x+=1.1)[-10.48,-6.7].forEach(zz=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.012,10),mat.lamp);place(d,g,x,S-.008,zz)});
+ goldCh(g,9.0,-8.6,C,3.6,1.0);goldCh(g,14.0,-8.6,C,3.6,1.0)}
 Object.keys(PLQ).forEach(g=>inst(new THREE.BoxGeometry(.34,.17,.012),plaqueM,PLQ[g],g));
 /* group mapping for floors */
 const add=(a,b)=>{G[a].add(G[b])};
@@ -788,6 +849,10 @@ const V={
  ezrat:{c:'עזרת נשים – מבט דרך המחיצה',p:[13.5,E+1.55,-7.4],t:[13.0,E+1.9,-16],m:'in'},
  hall:{c:'אולם השמחות',p:[1.2,-0.7,-22.8],t:[10,-1.2,-11],m:'in'},
  lobby:{c:'השערים והמדרגות מקרוב',p:[6.5,2.0,-31.5],t:[1.8,.6,-26],m:'in'},
+ corridor:{c:'מסדרון החדרים',p:[2.9,L2+1.6,-5.65],t:[17,L2+1.3,-5.65],m:'in'},
+ kitchen:{c:'מטבח ההגשה',p:[7.3,FB+1.6,-22.6],t:[10.6,FB+.9,-26],m:'in'},
+ coffee:{c:'חדר הקפה',p:[5.6,E+1.6,-21.0],t:[2.3,E+1.0,-22.8],m:'in'},
+ wc:{c:'חדר הרחצה ונטילת ידיים',p:[16.8,E+1.6,-21.1],t:[12.3,E+1.2,-22.3],m:'in'},
  room:{c:'חדר אירוח',p:[10.1,L2+1.5,-4.9],t:[10.1,L2+.6,-0.8],m:'in'},
  roomEnt:{c:'הכניסות מהצד: עזרת נשים וחדרי אירוח',p:[-9,2.8,-14],t:[0,1.0,-4.5],m:'x'}};
 let anim=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -806,7 +871,7 @@ const ro=new ResizeObserver(()=>{R.setSize(W(),H());cam.aspect=W()/H();cam.updat
 /* ---------- walkthrough tour: a man walks through every entrance and door ---------- */
 const RR1=-2.5*13.5/16.3,RR2=RR1-2.5*1.4/16.3,K5=(SL-FB)/14;
 const TW=[
- [2.25,0,-33,'ברוכים הבאים · בית כנסת זכרון שמעון ומשה'],[2.25,0,-28.6],[2.28,0,-26.6,'עולים לבית הכנסת'],[2.28,.694,-25.35],[2.28,.694,-24.67],[3.0,.694,-24.67],[6.3,E,-24.67],[7.4,E,-25.1,'מרפסת הכניסה'],[8.87,E,-25.0],[8.87,E,-23.35,'דרך שער הקשתות'],[8.95,E,-21.6],[8.95,E,-20.55],[8.95,E,-19.7,'בית המדרש',5,[8.95,E+1.8,-13],150],[16.0,E,-19.7],[16.0,E,-15.6,'ארון הקודש',3.5,[17.4,E+2.0,-15.6]],[16.0,E,-19.7],[8.95,E,-19.7],[8.95,E,-20.55],[8.95,E,-21.6],[8.87,E,-23.35],[8.87,E,-25.0],[7.4,E,-25.1],[6.3,E,-24.67],[3.0,.694,-24.67],[2.28,.694,-24.67],[2.28,.694,-25.35],[2.28,0,-26.6],[2.25,0,-28.6],
+ [2.25,0,-33,'ברוכים הבאים · בית כנסת זכרון שמעון ומשה'],[2.25,0,-28.6],[2.28,0,-26.6,'עולים לבית הכנסת'],[2.28,.694,-25.35],[2.28,.694,-24.67],[3.0,.694,-24.67],[6.3,E,-24.67],[7.4,E,-25.1,'מרפסת הכניסה'],[8.87,E,-25.0],[8.87,E,-23.35,'דרך שער הקשתות'],[8.95,E,-21.6],[7.0,E,-21.85],[4.0,E,-22.0,'חדר הקפה',3,[2.3,E+1.0,-22.6],60],[7.0,E,-21.85],[11.3,E,-21.3],[12.0,E,-21.3],[13.0,E,-21.9,'חדר הרחצה ונטילת ידיים',3,[12.3,E+1.2,-22.2],60],[12.0,E,-21.3],[11.3,E,-21.3],[8.95,E,-21.6],[8.95,E,-20.55],[8.95,E,-19.7,'בית המדרש',5,[8.95,E+1.8,-13],150],[16.0,E,-19.7],[16.0,E,-15.6,'ארון הקודש',3.5,[17.4,E+2.0,-15.6]],[16.0,E,-19.7],[8.95,E,-19.7],[8.95,E,-20.55],[8.95,E,-21.6],[8.87,E,-23.35],[8.87,E,-25.0],[7.4,E,-25.1],[6.3,E,-24.67],[3.0,.694,-24.67],[2.28,.694,-24.67],[2.28,.694,-25.35],[2.28,0,-26.6],[2.25,0,-28.6],
  [-1.1,0,-28.6,'השביל בצד הבניין'],[-1.1,0,-7.0],[0,0,-7.0,'כניסת הנשים מהרחוב'],[0.73,0,-7.0],[0.73,0,-8.55],[0.73,4*E/14,-9.6],[0.73,4*E/14,-10.15],[1.30,4*E/14,-10.15],[3.22,12*E/14,-10.15],[3.8,12*E/14,-10.15],[3.8,12*E/14,-9.6],[3.8,E,-9.0,'עזרת הנשים'],[3.8,E,-7.0],[10.5,E,-7.0,'מבט דרך המחיצה',4,[10.5,E+1.7,-14],80],[3.8,E,-7.0],[3.8,E,-9.0],[3.8,12*E/14,-9.6],[3.8,12*E/14,-10.15],[3.22,12*E/14,-10.15],[1.30,4*E/14,-10.15],[0.73,4*E/14,-10.15],[0.73,4*E/14,-9.6],[0.73,0,-8.55],[0.73,0,-7.0],[0,0,-7.0],[-1.1,0,-7.0],
  [-1.1,0,-2.15,'חדרי האירוח – כניסה נפרדת מהשביל'],[0,0,-2.15],[0.72,0,-2.15,'חדר המדרגות של החדרים',3,[0.72,-1.4,-6.0],0],
  [0.72,0,-2.75],[0.72,FB,-5.95],[0.72,FB,-5.65],[3.0,FB,-5.65,'קומת החדרים התחתונה'],[3.0,FB,-5.0],[3.0,FB,-3.9],[4.0,FB,-2.7,'חדר אירוח',4,[4.0,FB+.9,-.3],100],
@@ -814,7 +879,7 @@ const TW=[
  [0.72,0,-2.3],[1.87,0,-2.3],[1.87,0,-2.75],[1.87,L2,-3.97,'קומת החדרים האמצעית'],[1.87,L2,-4.6],[1.87,L2,-5.65],[3.0,L2,-5.65],[9.0,L2,-5.65,'מסדרון החדרים',2.5,[16,L2+1.4,-5.65]],[3.0,L2,-5.65],[3.0,L2,-5.0],[3.0,L2,-3.9],[4.0,L2,-2.7,'חדר אירוח',3,[4.0,L2+.9,-.3],80],
  [3.0,L2,-3.9],[3.0,L2,-5.0],[3.0,L2,-5.65],[1.87,L2,-5.65],[0.72,L2,-5.3],[0.72,L2,-4.88],[0.72,(L2+(L3-L2)/2),-2.75],[0.72,(L2+(L3-L2)/2),-2.2],[1.87,(L2+(L3-L2)/2),-2.2],[1.87,(L2+(L3-L2)/2),-2.75],[1.87,L3,-4.88],[1.87,L3,-5.65,'הקומה העליונה'],
  [3.0,L3,-5.65],[3.0,L3,-5.0],[3.0,L3,-3.9],[4.0,L3,-2.7,'חדר אירוח – קומה עליונה',3,[4.0,L3+.9,-.3],80],[3.0,L3,-3.9],[3.0,L3,-5.0],[3.0,L3,-5.65],[1.87,L3,-5.65],[1.87,L3,-4.88],
- [1.87,(L2+(L3-L2)/2),-2.75],[1.87,(L2+(L3-L2)/2),-2.2],[0.72,(L2+(L3-L2)/2),-2.2],[0.72,(L2+(L3-L2)/2),-2.75],[0.72,L2,-4.88],[0.72,L2,-5.3],[1.87,L2,-5.3],[1.87,L2,-4.6],[1.87,L2,-3.97],[1.87,0,-2.75],[1.87,0,-2.3],[0.72,0,-2.3],[0,0,-2.15],[-1.1,0,-2.15],[-1.1,0,-28.3],[0.72,0,-28.3],[0.72,0,-27.9,'יורדים לאולם השמחות'],[0.72,FB,-24.94],[0.9,FB,-24.4],[3.7,FB,-24.4],[3.7,FB,-23.87],[3.7,FB,-23.2],[3.5,FB,-22.0],[5.5,FB,-21.9,'אולם השמחות',6,[7.5,FB+1.8,-14],160],[3.5,FB,-22.0],[3.7,FB,-23.2],[3.7,FB,-24.4],[0.9,FB,-24.4],[0.72,FB,-24.94],[0.72,0,-27.9],[0.72,0,-28.6],[2.25,0,-28.6],[2.25,0,-27.07,'הרמפה לחצר הנשים'],[3.0,0,-27.07],[16.5,RR1,-27.07],[17.07,RR1,-27.07],[17.07,RR1,-26.5],[17.07,RR2,-25.1],[17.07,RR2,-24.5],[16.5,RR2,-24.5],[15.1,FB,-24.5],[14.3,FB,-24.4,'חצר הנשים'],[14.3,FB,-23.87],[14.3,FB,-23.2],[13.6,FB,-22.0],[12.3,FB,-21.9,'האולם – צד הנשים',4,[10.5,FB+1.8,-14],120],[13.6,FB,-22.0],[14.3,FB,-23.2],[14.3,FB,-24.4],[15.1,FB,-24.5],[16.5,RR2,-24.5],[17.07,RR2,-24.5],[17.07,RR2,-25.1],[17.07,RR1,-26.5],[17.07,RR1,-27.07],[16.5,RR1,-27.07],[3.0,0,-27.07],[2.25,0,-27.07],[2.25,0,-28.6],[2.25,0,-33,'תודה שסיירתם']];
+ [1.87,(L2+(L3-L2)/2),-2.75],[1.87,(L2+(L3-L2)/2),-2.2],[0.72,(L2+(L3-L2)/2),-2.2],[0.72,(L2+(L3-L2)/2),-2.75],[0.72,L2,-4.88],[0.72,L2,-5.3],[1.87,L2,-5.3],[1.87,L2,-4.6],[1.87,L2,-3.97],[1.87,0,-2.75],[1.87,0,-2.3],[0.72,0,-2.3],[0,0,-2.15],[-1.1,0,-2.15],[-1.1,0,-28.3],[0.72,0,-28.3],[0.72,0,-27.9,'יורדים לאולם השמחות'],[0.72,FB,-24.94],[0.9,FB,-24.4],[3.7,FB,-24.4],[3.7,FB,-23.87],[3.7,FB,-23.2],[3.5,FB,-22.0],[5.5,FB,-21.9,'אולם השמחות',6,[7.5,FB+1.8,-14],160],[8.9,FB,-21.9],[8.9,FB,-22.7],[8.9,FB,-23.3,'מטבח ההגשה',3,[9.0,FB+1.0,-26.2],60],[8.9,FB,-22.7],[8.9,FB,-21.9],[5.5,FB,-21.9],[3.5,FB,-22.0],[3.7,FB,-23.2],[3.7,FB,-24.4],[0.9,FB,-24.4],[0.72,FB,-24.94],[0.72,0,-27.9],[0.72,0,-28.6],[2.25,0,-28.6],[2.25,0,-27.07,'הרמפה לחצר הנשים'],[3.0,0,-27.07],[16.5,RR1,-27.07],[17.07,RR1,-27.07],[17.07,RR1,-26.5],[17.07,RR2,-25.1],[17.07,RR2,-24.5],[16.5,RR2,-24.5],[15.1,FB,-24.5],[14.3,FB,-24.4,'חצר הנשים'],[14.3,FB,-23.87],[14.3,FB,-23.2],[13.6,FB,-22.0],[12.3,FB,-21.9,'האולם – צד הנשים',4,[10.5,FB+1.8,-14],120],[13.6,FB,-22.0],[14.3,FB,-23.2],[14.3,FB,-24.4],[15.1,FB,-24.5],[16.5,RR2,-24.5],[17.07,RR2,-24.5],[17.07,RR2,-25.1],[17.07,RR1,-26.5],[17.07,RR1,-27.07],[16.5,RR1,-27.07],[3.0,0,-27.07],[2.25,0,-27.07],[2.25,0,-28.6],[2.25,0,-33,'תודה שסיירתם']];
 /* the walker: a man in a dark suit and black hat */
 const man=new THREE.Group(),suit=M({color:0x1b1d22,roughness:.8}),shirt=M({color:0xf4f4f2}),skin=M({color:0xe0b79a}),hatM=M({color:0x0d0d0f,roughness:.6});
 const pt=(w,h,d,x,y,z,m)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=false;man.add(me);return me};
@@ -884,7 +949,7 @@ function tourStep(now){const dt=Math.min(.1,(now-tour.last)/1000);tour.last=now;
    const me=new THREE.Mesh(g2,b.m);me.castShadow=b.c;me.receiveShadow=true;grp.add(me)});
   if(lines.length){let n=0;lines.forEach(a=>n+=a.length);const all=new Float32Array(n);let o2=0;lines.forEach(a=>{all.set(a,o2);o2+=a.length});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(all,3));grp.add(new THREE.LineSegments(lg,edgeM))}})})();
 /* calmer sky reflections on matte surfaces, full reflections on metal and glass */
-S.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial){const c=m.color,warm=c.r-c.b>.15;m.envMapIntensity=m.transparent?1:m.metalness>.5?(warm?1:.5):.45}})});
+S.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial){const c=m.color,warm=c.r-c.b>.15;m.envMapIntensity=m.transparent?1:m.metalness>.5?(warm?1:.5):.45;if(m.metalness>.5&&warm&&window.__warmEnv){m.envMap=window.__warmEnv;m.envMapIntensity=1.35;m.needsUpdate=true}}})});
 window.__dbg.ctl=ctl;
 /* render on demand: draw only while something moves, so the page stays smooth; lower the resolution if frames are slow */
 let dirty=5,lastR=0,visSig='',ft=[],lastT=0;ctl.addEventListener('change',()=>dirty=3);addEventListener('resize',()=>dirty=3);addEventListener('pointerdown',()=>dirty=8);addEventListener('click',()=>dirty=8);
