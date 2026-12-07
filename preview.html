@@ -164,7 +164,10 @@ function inst(geo,m,list,g){const im=new THREE.InstancedMesh(geo,m,list.length);
  list.forEach((t,i)=>{o.position.copy(P(t[0],t[1],t[2]));o.rotation.set(0,t[3]||0,0);o.scale.set(t[4]||1,t[5]||1,t[6]||1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;G[g].add(im);return im}
 /* ---------- walls from the plans ---------- */
 for(const f of ['b','e','s']){
- for(const [x0,x1,y0,y1,z0,z1,ext] of SCENE[f].w) box(x0,x1,y0,y1,z0,z1,ext?mat.stone:mat.plaster,f,{cast:!!ext,edge:!!ext});
+ /* stone only on faces that are really outside; plaster on every face inside the building */
+ for(const [x0,x1,y0,y1,z0,z1,ext] of SCENE[f].w){let m=mat.plaster;
+  if(ext){if(z1<=-23.6)m=mat.stone;else{const S=mat.stone,Pl=mat.plaster,out=[x1>17.75,x0<.05,false,false,z1>-.05,z0<-23.8];m=out.some(v=>v)?out.map(v=>v?S:Pl):Pl;if(Array.isArray(m)){if(out[0]||out[1]){m[4]=m[5]=S}else{m[0]=m[1]=S}}}}
+  box(x0,x1,y0,y1,z0,z1,m,f,{cast:!!ext,edge:!!ext&&m!==mat.plaster})}
  for(const [a,b,ya,yb,c,ax,kind] of SCENE[f].g){
   const thick=0.06,mk=(m)=>ax?box(a,b,ya,yb,c-thick/2,c+thick/2,m,f):box(c-thick/2,c+thick/2,ya,yb,a,b,m,f);
   if(kind==='win'||kind==='arch')mk(mat.glass);
@@ -249,18 +252,19 @@ for(let z=-26;z<-2;z+=3.2){box(-2.25,-2.15,SL,SL+.7,z-.05,z+.05,mat.dark,'ext');
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;document.fonts&&document.fonts.ready.then(()=>{d();t.needsUpdate=true});return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide}))};
  const sg=mk(1.3,.3,'חדרי אירוח',44);sg.rotation.y=-Math.PI/2;sg.position.copy(P(-.95,1.95,-2.15));G.ext.add(sg);const sw=mk(1.3,.3,'עזרת נשים',44);sw.rotation.y=-Math.PI/2;sw.position.copy(P(-.95,2.8,-7.0));G.ext.add(sw);
  const sg2=mk(1.7,.42,'עזרת נשים · חדרי אירוח',36);sg2.rotation.y=Math.PI;sg2.position.copy(P(-.85,SL+1.5,-28.62));G.ext.add(sg2);box(-.9,-.8,SL,SL+1.3,-28.65,-28.6,mat.dark,'ext')}
+const stairM=M({color:0xe8dfcf,roughness:.3});
 /* rooms stairwell: from the street-level door landing, a long flight down to the lower bedrooms and a short flight up; U-stair to the top floor */
 {const r1=(SL-FB)/14,t1=3.48/14,r2=(L2-SL)/5;
- for(let i=0;i<14;i++)box(.17,1.27,FB+(i+1)*r1-.35,FB+(i+1)*r1,-6.2+i*t1,-6.2+(i+1)*t1,mat.stoneD,'fb');
- box(.15,2.45,SL-.25,SL,-2.72,-1.6,mat.stoneD,'fb');
- for(let i=0;i<5;i++)box(1.32,2.42,SL+(i+1)*r2-.3,SL+(i+1)*r2,-2.72-(i+1)*.25,-2.72-i*.25,mat.stoneD,'fe');
- box(1.32,2.45,L2-.3,L2,-4.97,-3.97,mat.woodL,'fe');
- box(1.28,1.31,FB,L2+1,-6.2,-2.72,mat.rail,'fb');
+ for(let i=0;i<14;i++)box(.17,1.27,FB+(i+1)*r1-.35,FB+(i+1)*r1,-6.2+i*t1,-6.2+(i+1)*t1,stairM,'fb');
+ box(.15,2.45,SL-.25,SL,-2.72,-1.6,stairM,'fb');
+ for(let i=0;i<5;i++)box(1.32,2.42,SL+(i+1)*r2-.3,SL+(i+1)*r2,-2.72-(i+1)*.25,-2.72-i*.25,stairM,'fe');
+ box(1.32,2.45,L2-.3,L2,-4.97,-3.97,stairM,'fe');
+ railLine([1.3,SL,-2.72],[1.3,FB+r1,-6.2],'fb',mat.brass);
  const h=(L3-L2)/2,n=9,r=h/n,t=2.16/9,y=L2;
- for(let i=0;i<n;i++)box(.17,1.27,y+(i+1)*r-.3,y+(i+1)*r,-4.88+i*t,-4.88+(i+1)*t,mat.stoneD,'fe');
- box(.15,2.45,y+h-.25,y+h,-2.72,-1.6,mat.stoneD,'fe');
- for(let i=0;i<n;i++)box(1.32,2.42,y+h+(i+1)*r-.3,y+h+(i+1)*r,-2.72-(i+1)*t,-2.72-i*t,mat.stoneD,'fe');
- box(1.28,1.31,L2,L3+1,-4.88,-2.72,mat.rail,'fe');box(0,2.5,L3,L3+1,-4.93,-4.88,mat.rail,'fs')}
+ for(let i=0;i<n;i++)box(.17,1.27,y+(i+1)*r-.3,y+(i+1)*r,-4.88+i*t,-4.88+(i+1)*t,stairM,'fe');
+ box(.15,2.45,y+h-.25,y+h,-2.72,-1.6,stairM,'fe');
+ for(let i=0;i<n;i++)box(1.32,2.42,y+h+(i+1)*r-.3,y+h+(i+1)*r,-2.72-(i+1)*t,-2.72-i*t,stairM,'fe');
+ railLine([1.3,L2,-4.88],[1.3,y+h,-2.72],'fe',mat.brass);railLine([1.3,y+h,-2.72],[1.3,L3,-4.88],'fe',mat.brass);railLine([.15,L3,-4.9],[1.3,L3,-4.9],'fs',mat.brass)}
 /* ---------- courtyards: paving, olive trees, benches, lanterns and bunting flags ---------- */
 const pavTex=canvasTex(512,512,(x)=>{x.fillStyle='#d9ccb2';x.fillRect(0,0,512,512);for(let r=0;r<8;r++)for(let c=0;c<8;c++){x.fillStyle=`hsl(${34+rnd()*8},${30+rnd()*12}%,${72+rnd()*10}%)`;x.fillRect(c*64+2,r*64+2,60,60)}
  x.strokeStyle='#a8916a';x.lineWidth=10;x.strokeRect(5,5,502,502);x.fillStyle='#b99a64';x.beginPath();x.arc(256,256,70,0,Math.PI*2);x.fill();x.fillStyle='#e8dcc4';x.beginPath();x.arc(256,256,52,0,Math.PI*2);x.fill()});
