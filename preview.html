@@ -50,6 +50,7 @@ td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 <div class="stage" id="stage"><div id="load">בונה את המודל…</div><div id="tcap" style="position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(20,22,26,.62);color:#fff;font:500 clamp(16px,2.4vw,24px)/1.3 'Frank Ruhl Libre',serif;padding:8px 22px;border-radius:30px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap"></div><div id="tprog" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#c9a24e;transition:width .3s"></div><div class="cap" id="cap">חזית מהרחוב</div><div class="hint">גרירה: סיבוב · גלילה: זום · מקש ימני או שתי אצבעות: הזזה</div></div>
 <div class="groups">
 <div class="grp"><h2>סיור עם דמות</h2><div class="row"><button id="tourBtn">▶ התחל סיור</button><button id="tourPause" aria-pressed="false">השהה</button><button id="tourCam" aria-pressed="false">מבט מאחורי הדמות</button><button id="tourSpd">מהירות ×1</button></div></div>
+<div class="grp"><h2>קובץ תלת־ממד</h2><div class="row"><button id="dl3d">הורדת המודל (GLB)</button></div><p id="dl3dNote" style="font-size:.85em;margin:.4em 0 0">לפתיחה ב־D5 Render, ‏Blender, ‏Lumion או SketchUp, לרינדור מציאותי.</p></div>
 <div class="grp"><h2>מבחוץ</h2><div class="row">
 <button data-v="front" aria-pressed="true">חזית</button><button data-v="entry">כניסות ומדרגות</button><button data-v="side">צד</button><button data-v="roomEnt">כניסות מהצד</button><button data-v="back">אחור</button><button data-v="top">מבט על</button><button data-v="site">על המגרש</button><button id="annot" aria-pressed="false">קווי בניין על התצלום</button><button id="nightBtn" aria-pressed="false">לילה</button></div></div>
 <div class="grp"><h2>פתיחת קומות</h2><div class="row">
@@ -951,6 +952,23 @@ function tourStep(now){const dt=Math.min(.1,(now-tour.last)/1000);tour.last=now;
 /* calmer sky reflections on matte surfaces, full reflections on metal and glass */
 S.traverse(o=>{if(!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isMeshStandardMaterial){const c=m.color,warm=c.r-c.b>.15;m.envMapIntensity=m.transparent?1:m.metalness>.5?(warm?1:.5):.45;if(m.metalness>.5&&warm&&window.__warmEnv){m.envMap=window.__warmEnv;m.envMapIntensity=1.6;m.needsUpdate=true}}})});
 window.__dbg.ctl=ctl;
+
+/* ---------- 3D file export (GLB): the whole model as it stands, for D5 Render, Blender, Lumion, SketchUp ---------- */
+async function buildGLB(){if(!THREE.GLTFExporter)await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+ S.updateMatrixWorld(true);const root=new THREE.Group();root.name='זכרון שמעון ומשה';const m=new THREE.Matrix4();
+ Object.keys(G).forEach(k=>{const grp=new THREE.Group();grp.name=k;root.add(grp);G[k].traverse(o=>{
+  if(o.isInstancedMesh){const src=o.geometry.index?o.geometry.toNonIndexed():o.geometry,Pa=src.attributes.position,Na=src.attributes.normal,Ua=src.attributes.uv,n=Pa.count;
+   const pos=new Float32Array(n*3*o.count),nor=new Float32Array(n*3*o.count),uv=new Float32Array(n*2*o.count),v=new THREE.Vector3(),nm=new THREE.Matrix3();
+   for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);nm.getNormalMatrix(m);for(let j=0;j<n;j++){const q=i*n+j;v.fromBufferAttribute(Pa,j).applyMatrix4(m);pos.set([v.x,v.y,v.z],q*3);
+    if(Na){v.fromBufferAttribute(Na,j).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],q*3)}if(Ua){uv[q*2]=Ua.getX(j);uv[q*2+1]=Ua.getY(j)}}}
+   const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.BufferAttribute(pos,3));g2.setAttribute('normal',new THREE.BufferAttribute(nor,3));g2.setAttribute('uv',new THREE.BufferAttribute(uv,2));grp.add(new THREE.Mesh(g2,o.material))}
+  else if(o.isMesh){const me=new THREE.Mesh(o.geometry,o.material);o.matrixWorld.decompose(me.position,me.quaternion,me.scale);grp.add(me)}})});
+ return await new Promise((res,rej)=>{try{new THREE.GLTFExporter().parse(root,res,{binary:true,maxTextureSize:1024})}catch(e){rej(e)}})}
+window.__dbg.buildGLB=buildGLB;
+document.getElementById('dl3d').addEventListener('click',async e=>{const b=e.currentTarget,t0=b.textContent;b.disabled=true;b.textContent='מכין את הקובץ…';
+ try{const glb=await buildGLB();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([glb],{type:'model/gltf-binary'}));a.download='zichron-shimon-umoshe.glb';document.body.appendChild(a);a.click();a.remove();
+  document.getElementById('dl3dNote').textContent='הקובץ ירד ('+(glb.byteLength/1048576).toFixed(1)+' מ״ב). פותחים אותו ב־D5 Render, ‏Blender, ‏Lumion או SketchUp.'}
+ catch(err){document.getElementById('dl3dNote').textContent='לא הצלחתי להכין את הקובץ: '+err.message}finally{b.disabled=false;b.textContent=t0}});
 /* render on demand: draw only while something moves, so the page stays smooth; lower the resolution if frames are slow */
 let dirty=5,lastR=0,visSig='',ft=[],lastT=0;ctl.addEventListener('change',()=>dirty=3);addEventListener('resize',()=>dirty=3);addEventListener('pointerdown',()=>dirty=8);addEventListener('click',()=>dirty=8);
 function draw(t){const sig=Object.keys(G).map(k=>G[k].visible?1:0).join('')+(S.background===skyTex?'d':'n');if(sig!==visSig){visSig=sig;R.shadowMap.needsUpdate=true}
