@@ -39,6 +39,15 @@ td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .note li{margin-bottom:4px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#38414a;font-size:15px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+
+#real{position:absolute;inset:0;z-index:6;background:#15171a;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
+#real.on{opacity:1}#real img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#real .rbar{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center}
+#real .rbar span{background:rgba(20,22,26,.7);color:#fff;padding:6px 12px;border-radius:8px;font-size:14px}
+#real .rbar button,#rShow{background:#fff;color:#1d2a1e;border:0;border-radius:999px;padding:8px 16px;font:600 14px inherit;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#rShow{position:absolute;top:12px;left:12px;z-index:5;background:#3f5a33;color:#fff}
+.rnav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:26px;line-height:1;cursor:pointer}
+#rPrev{right:12px}#rNext{left:12px}
 </style>
 </head>
 <body>
@@ -47,7 +56,7 @@ td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 <p class="sub">הדמיה תלת־ממדית לפי תוכניות האדריכל: הקירות נלקחו ישירות מהשרטוטים, בעובי ובמיקום שלהם. הגבהים לפי ההנחיה: אולם שמחות של 5 מ' שחציו באדמה, ומעליו בית מדרש של 5 מ'. גם שלוש קומות החדרים מחולקות בתוך אותם 10 מ'.</p>
 </div>
 <div class="band" style="padding-top:0">
-<div class="stage" id="stage"><div id="load">בונה את המודל…</div><div id="tcap" style="position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(20,22,26,.62);color:#fff;font:500 clamp(16px,2.4vw,24px)/1.3 'Frank Ruhl Libre',serif;padding:8px 22px;border-radius:30px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap"></div><div id="tprog" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#c9a24e;transition:width .3s"></div><div class="cap" id="cap">חזית מהרחוב</div><div class="hint">גרירה: סיבוב · גלילה: זום · מקש ימני או שתי אצבעות: הזזה</div></div>
+<div class="stage" id="stage"><div id="real" hidden><img id="rimg" alt=""><button id="rPrev" class="rnav" aria-label="התמונה הקודמת">‹</button><button id="rNext" class="rnav" aria-label="התמונה הבאה">›</button><div class="rbar"><span id="rcap">הדמיה מציאותית</span><button id="rToggle">לחזרה למודל התלת־ממדי</button></div></div><button id="rShow" hidden>הדמיה מציאותית של המקום</button><div id="load">בונה את המודל…</div><div id="tcap" style="position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(20,22,26,.62);color:#fff;font:500 clamp(16px,2.4vw,24px)/1.3 'Frank Ruhl Libre',serif;padding:8px 22px;border-radius:30px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap"></div><div id="tprog" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#c9a24e;transition:width .3s"></div><div class="cap" id="cap">חזית מהרחוב</div><div class="hint">גרירה: סיבוב · גלילה: זום · מקש ימני או שתי אצבעות: הזזה</div></div>
 <div class="groups">
 <div class="grp"><h2>סיור עם דמות</h2><div class="row"><button id="tourBtn">▶ התחל סיור</button><button id="tourPause" aria-pressed="false">השהה</button><button id="tourCam" aria-pressed="false">מבט מאחורי הדמות</button><button id="tourSpd">מהירות ×1</button></div></div>
 <div class="grp"><h2>קובץ תלת־ממד</h2><div class="row"><button id="dl3d">הורדת המודל (GLB)</button></div><p id="dl3dNote" style="font-size:.85em;margin:.4em 0 0">לפתיחה ב־D5 Render, ‏Blender, ‏Lumion או SketchUp, לרינדור מציאותי.</p></div>
@@ -857,13 +866,23 @@ const V={
  room:{c:'חדר אירוח',p:[10.1,L2+1.5,-4.9],t:[10.1,L2+.6,-0.8],m:'in'},
  roomEnt:{c:'הכניסות מהצד: עזרת נשים וחדרי אירוח',p:[-9,2.8,-14],t:[0,1.0,-4.5],m:'x'}};
 let anim=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* realistic renders inside the model: each view that has one opens on the photo-real image, with a button back to the 3D model */
+const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:['ai-beit-midrash.jpg'],aron:['ai-beit-midrash.jpg'],hall:['ai-hall.jpg']};
+const RL=document.getElementById('real'),RI=document.getElementById('rimg'),RS=document.getElementById('rShow'),RP=document.getElementById('rPrev'),RN=document.getElementById('rNext');let rList=null,rIdx=0;
+function rSet(){RI.src=rList[rIdx];RI.alt='הדמיה מציאותית – '+document.getElementById('cap').textContent;RP.hidden=RN.hidden=rList.length<2}
+function rOpen(){if(!rList)return;rSet();RL.hidden=false;requestAnimationFrame(()=>RL.classList.add('on'));RS.hidden=true}
+function rClose(){RL.classList.remove('on');setTimeout(()=>{RL.hidden=true},350);RS.hidden=!rList}
+document.getElementById('rToggle').onclick=rClose;RS.onclick=rOpen;
+RP.onclick=()=>{rIdx=(rIdx+rList.length-1)%rList.length;rSet()};RN.onclick=()=>{rIdx=(rIdx+1)%rList.length;rSet()};
+function rView(k){rList=PH[k]||null;rIdx=0;if(rList)rOpen();else{RL.classList.remove('on');RL.hidden=true;RS.hidden=true}}
 function go(k){const o=V[k];mode=o.m;document.getElementById('cap').textContent=o.c;
  Object.keys(G).forEach(g=>G[g].visible=!(o.hide||[]).includes(g));
  const inside=o.m==='in';ctl.minDistance=inside?.05:6;ctl.maxDistance=inside?8:140;ctl.maxPolarAngle=inside?Math.PI*.9:Math.PI*.495;
  let t=new THREE.Vector3(...o.t),p=new THREE.Vector3(...o.p);if(inside){const dir=t.clone().sub(p).normalize();t=p.clone().add(dir.multiplyScalar(.6))}
  anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:P(p.x,p.y,p.z),t1:P(t.x,t.y,t.z),s:performance.now(),jump:inside||anim===null};
  S.fog.near=inside?60:90;hemi.intensity=inside?.5:.3;cam.near=inside?.1:.5;cam.updateProjectionMatrix();
- document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k))}
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));if(!go.init){go.init=1;rList=PH[k]||null;RS.hidden=!rList}else rView(k)}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.v)));
 {const nb=document.getElementById('nightBtn');nb.addEventListener('click',()=>{setNight(!night);nb.setAttribute('aria-pressed',night)})}
 {const ab=document.getElementById('annot');let on=false;ab.addEventListener('click',()=>{on=!on;ab.setAttribute('aria-pressed',on);window.__siteTex&&window.__siteTex(on)})}
@@ -896,7 +915,7 @@ const tcap=document.getElementById('tcap'),tprog=document.getElementById('tprog'
 function say(t){if(!t)return;tcap.textContent=t;tcap.style.opacity=1;clearTimeout(capT);capT=setTimeout(()=>tcap.style.opacity=0,3800)}
 const CEN=P(8.9,2.5,-13.5);
 function stopTour(){tour=null;hemi.intensity=.3;man.visible=false;ctl.enabled=true;tb.textContent='▶ התחל סיור';tprog.style.width='0';tcap.style.opacity=0;go('front')}
-tb.addEventListener('click',()=>{if(tour){stopTour();return}
+tb.addEventListener('click',()=>{if(tour){stopTour();return}RL.classList.remove('on');RL.hidden=true;RS.hidden=true;
  Object.keys(G).forEach(g=>G[g].visible=true);mode='in';cam.near=.1;cam.updateProjectionMatrix();ctl.enabled=false;anim=null;man.visible=true;
  tour={phase:'intro',pt:0,d:0,seg:0,hold:0,holdT:0,last:performance.now(),paused:false,third:tc.getAttribute('aria-pressed')==='true',look:null,pan:0,cpos:cam.position.clone()};
  lookTmp.copy(CEN);hemi.intensity=.5;tb.textContent='■ עצור סיור';say('סיור בבית הכנסת')});
