@@ -868,7 +868,7 @@ const V={
 let anim=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* realistic renders inside the model: each view that has one opens on the photo-real image, with a button back to the 3D model */
-const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:['ai-beit-midrash.jpg'],aron:['ai-beit-midrash.jpg'],hall:['ai-hall.jpg'],room:['ai-room.jpg']};
+const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:['ai-beit-midrash.jpg'],aron:['ai-beit-midrash.jpg'],hall:['ai-hall.jpg'],room:['ai-room.jpg'],kitchen:['ai-kitchen.jpg']};
 const RL=document.getElementById('real'),RI=document.getElementById('rimg'),RS=document.getElementById('rShow'),RP=document.getElementById('rPrev'),RN=document.getElementById('rNext');let rList=null,rIdx=0;
 function rSet(){RI.src=rList[rIdx];RI.alt='הדמיה מציאותית – '+document.getElementById('cap').textContent;RP.hidden=RN.hidden=rList.length<2}
 function rOpen(){if(!rList)return;rSet();RL.hidden=false;requestAnimationFrame(()=>RL.classList.add('on'));RS.hidden=true}
