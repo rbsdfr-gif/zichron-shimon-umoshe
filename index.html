@@ -41,7 +41,7 @@ td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 
 #real{position:absolute;inset:0;z-index:6;background:#15171a;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .35s}
-#real.on{opacity:1}#real img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#real.on{opacity:1}#pcv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#pcv:active{cursor:grabbing}#phint{position:absolute;top:12px;right:12px;background:rgba(20,22,26,.7);color:#fff;padding:6px 12px;border-radius:8px;font-size:13px;pointer-events:none}#real img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 #real .rbar{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;align-items:center}
 #real .rbar span{background:rgba(20,22,26,.7);color:#fff;padding:6px 12px;border-radius:8px;font-size:14px}
 #real .rbar button,#rShow{background:#fff;color:#1d2a1e;border:0;border-radius:999px;padding:8px 16px;font:600 14px inherit;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -56,7 +56,7 @@ td.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 <p class="sub">הדמיה תלת־ממדית לפי תוכניות האדריכל: הקירות נלקחו ישירות מהשרטוטים, בעובי ובמיקום שלהם. הגבהים לפי ההנחיה: אולם שמחות של 5 מ' שחציו באדמה, ומעליו בית מדרש של 5 מ'. גם שלוש קומות החדרים מחולקות בתוך אותם 10 מ'.</p>
 </div>
 <div class="band" style="padding-top:0">
-<div class="stage" id="stage"><div id="real" hidden><img id="rimg" alt=""><button id="rPrev" class="rnav" aria-label="התמונה הקודמת">‹</button><button id="rNext" class="rnav" aria-label="התמונה הבאה">›</button><div class="rbar"><span id="rcap">הדמיה מציאותית</span><button id="rToggle">לחזרה למודל התלת־ממדי</button></div></div><button id="rShow" hidden>הדמיה מציאותית של המקום</button><div id="load">בונה את המודל…</div><div id="tcap" style="position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(20,22,26,.62);color:#fff;font:500 clamp(16px,2.4vw,24px)/1.3 'Frank Ruhl Libre',serif;padding:8px 22px;border-radius:30px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap"></div><div id="tprog" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#c9a24e;transition:width .3s"></div><div class="cap" id="cap">חזית מהרחוב</div><div class="hint">גרירה: סיבוב · גלילה: זום · מקש ימני או שתי אצבעות: הזזה</div></div>
+<div class="stage" id="stage"><div id="real" hidden><img id="rimg" alt=""><canvas id="pcv" hidden></canvas><div id="phint" hidden>גררו כדי להסתכל מסביב · גלגלת לזום</div><button id="rPrev" class="rnav" aria-label="התמונה הקודמת">‹</button><button id="rNext" class="rnav" aria-label="התמונה הבאה">›</button><div class="rbar"><span id="rcap">הדמיה מציאותית</span><button id="rToggle">לחזרה למודל התלת־ממדי</button></div></div><button id="rShow" hidden>הדמיה מציאותית של המקום</button><div id="load">בונה את המודל…</div><div id="tcap" style="position:absolute;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(20,22,26,.62);color:#fff;font:500 clamp(16px,2.4vw,24px)/1.3 'Frank Ruhl Libre',serif;padding:8px 22px;border-radius:30px;opacity:0;transition:opacity .8s;pointer-events:none;white-space:nowrap"></div><div id="tprog" style="position:absolute;left:0;bottom:0;height:4px;width:0;background:#c9a24e;transition:width .3s"></div><div class="cap" id="cap">חזית מהרחוב</div><div class="hint">גרירה: סיבוב · גלילה: זום · מקש ימני או שתי אצבעות: הזזה</div></div>
 <div class="groups">
 <div class="grp"><h2>סיור עם דמות</h2><div class="row"><button id="tourBtn">▶ התחל סיור</button><button id="tourPause" aria-pressed="false">השהה</button><button id="tourCam" aria-pressed="false">מבט מאחורי הדמות</button><button id="tourSpd">מהירות ×1</button></div></div>
 <div class="grp"><h2>קובץ תלת־ממד</h2><div class="row"><button id="dl3d">הורדת המודל (GLB)</button></div><p id="dl3dNote" style="font-size:.85em;margin:.4em 0 0">לפתיחה ב־D5 Render, ‏Blender, ‏Lumion או SketchUp, לרינדור מציאותי.</p></div>
@@ -869,11 +869,23 @@ const V={
 let anim=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* realistic renders inside the model: each view that has one opens on the photo-real image, with a button back to the 3D model */
-const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:['ai-beit-midrash.jpg'],aron:['ai-beit-midrash.jpg'],hall:['ai-hall.jpg'],room:['ai-room.jpg'],kitchen:['ai-kitchen.jpg']};
+const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:[{pano:'pano-bm.jpg',yaw:80},'ai-beit-midrash.jpg'],aron:[{pano:'pano-bm.jpg',yaw:80},'ai-beit-midrash.jpg'],hall:['ai-hall.jpg'],room:['ai-room.jpg'],kitchen:['ai-kitchen.jpg']};
 const RL=document.getElementById('real'),RI=document.getElementById('rimg'),RS=document.getElementById('rShow'),RP=document.getElementById('rPrev'),RN=document.getElementById('rNext');let rList=null,rIdx=0;
-function rSet(){RI.src=rList[rIdx];RI.alt='הדמיה מציאותית – '+document.getElementById('cap').textContent;RP.hidden=RN.hidden=rList.length<2}
+
+const PV=(()=>{const cv=document.getElementById('pcv');let R2=null,sc,cm,mat,lon=0,lat=0,fov=75,need=1,on=false;
+ function init(){R2=new THREE.WebGLRenderer({canvas:cv,antialias:false});R2.setPixelRatio(Math.min(devicePixelRatio,1.5));sc=new THREE.Scene();cm=new THREE.PerspectiveCamera(fov,1,.1,100);
+  mat=new THREE.ShaderMaterial({uniforms:{map:{value:null}},side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:'uniform sampler2D map;varying vec3 vD;void main(){vec3 d=normalize(vD);float u=atan(d.x,-d.z)/6.2831853+.5;float v=asin(clamp(d.y,-1.,1.))/3.1415927+.5;gl_FragColor=texture2D(map,vec2(u,v));}'});
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(10,64,32),mat));
+  let dr=null;cv.addEventListener('pointerdown',e=>{dr={x:e.clientX,y:e.clientY,lo:lon,la:lat};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!dr)return;const k=fov/cv.clientHeight;lon=dr.lo-(e.clientX-dr.x)*k;lat=Math.max(-85,Math.min(85,dr.la+(e.clientY-dr.y)*k));need=1});
+  cv.addEventListener('pointerup',()=>dr=null);cv.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(35,Math.min(100,fov+e.deltaY*.05));need=1},{passive:false});
+  (function loop(){requestAnimationFrame(loop);if(!on)return;const w=cv.clientWidth,h=cv.clientHeight;if(w&&(cv.width!==Math.round(w*R2.getPixelRatio())||need)){R2.setSize(w,h,false);cm.aspect=w/h;cm.fov=fov;cm.updateProjectionMatrix();
+   const a=lon*Math.PI/180,b=lat*Math.PI/180;cm.lookAt(Math.cos(b)*Math.sin(a),Math.sin(b),-Math.cos(b)*Math.cos(a));R2.render(sc,cm);need=0}})()}
+ return{show(url,yaw){if(!R2)init();on=true;lon=yaw||0;lat=0;fov=75;need=1;new THREE.TextureLoader().load(url,tx=>{tx.minFilter=THREE.LinearFilter;tx.generateMipmaps=false;if(mat.uniforms.map.value)mat.uniforms.map.value.dispose();mat.uniforms.map.value=tx;need=1})},hide(){on=false}}})();
+function rSet(){const it=rList[rIdx],pn=typeof it==='object';document.getElementById('pcv').hidden=document.getElementById('phint').hidden=!pn;RI.hidden=pn;if(pn)PV.show(it.pano,it.yaw);else{PV.hide();RI.src=it}document.getElementById('rcap').textContent=pn?'הדמיה מציאותית 360°':'הדמיה מציאותית';RI.alt='הדמיה מציאותית – '+document.getElementById('cap').textContent;RP.hidden=RN.hidden=rList.length<2}
 function rOpen(){if(!rList)return;rSet();RL.hidden=false;requestAnimationFrame(()=>RL.classList.add('on'));RS.hidden=true}
-function rClose(){RL.classList.remove('on');setTimeout(()=>{RL.hidden=true},350);RS.hidden=!rList}
+function rClose(){PV.hide();RL.classList.remove('on');setTimeout(()=>{RL.hidden=true},350);RS.hidden=!rList}
 document.getElementById('rToggle').onclick=rClose;RS.onclick=rOpen;
 RP.onclick=()=>{rIdx=(rIdx+rList.length-1)%rList.length;rSet()};RN.onclick=()=>{rIdx=(rIdx+1)%rList.length;rSet()};
 function rView(k){rList=PH[k]||null;rIdx=0;if(rList)rOpen();else{RL.classList.remove('on');RL.hidden=true;RS.hidden=true}}
