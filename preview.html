@@ -869,7 +869,7 @@ const V={
 let anim=null;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* realistic renders inside the model: each view that has one opens on the photo-real image, with a button back to the 3D model */
-const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:[{pano:'pano-bm.jpg',yaw:90},'ai-beit-midrash.jpg'],aron:[{pano:'pano-bm.jpg',yaw:90},'ai-beit-midrash.jpg'],ezrat:[{pano:'pano-ezrat.jpg',yaw:0}],hall:[{pano:'pano-hall.jpg',yaw:136},'ai-hall.jpg'],lobby:[{pano:'pano-lobby.jpg',yaw:180}],kitchen:['ai-kitchen.jpg'],room:['ai-room.jpg']};
+const PH={front:['ai-facade-1.jpg','ai-facade-2.jpg'],bm:[{pano:'pano-bm.jpg',yaw:90},'ai-beit-midrash.jpg'],aron:[{pano:'pano-bm.jpg',yaw:90},'ai-beit-midrash.jpg'],ezrat:[{pano:'pano-ezrat.jpg',yaw:0}],hall:[{pano:'pano-hall.jpg',yaw:136},'ai-hall.jpg'],lobby:[{pano:'pano-lobby.jpg',yaw:180}],coffee:[{pano:'pano-coffee.jpg',yaw:-80}],wc:[{pano:'pano-wc.jpg',yaw:-60}],kitchen:[{pano:'pano-kitchen.jpg',yaw:0},'ai-kitchen.jpg'],corridor:[{pano:'pano-corridor.jpg',yaw:90}],room:[{pano:'pano-room.jpg',yaw:0},'ai-room.jpg']};
 const RL=document.getElementById('real'),RI=document.getElementById('rimg'),RS=document.getElementById('rShow'),RP=document.getElementById('rPrev'),RN=document.getElementById('rNext');let rList=null,rIdx=0;
 
 const PV=(()=>{const cv=document.getElementById('pcv');let R2=null,sc,cm,mat,lon=0,lat=0,fov=80,need=1,on=false,auto=false;
