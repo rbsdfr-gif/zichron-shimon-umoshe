@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>צילום מציאותי – בית כנסת זכרון שמעון ומשה</title>
+<style>
+body{margin:0;background:#1d2125;color:#eee;font:15px system-ui,Arial,sans-serif}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#2a3036}
+#bar select,#bar button,#bar input{font:inherit;padding:6px 10px;border-radius:8px;border:0}
+#bar button{background:#c9a24a;color:#1d2125;font-weight:600;cursor:pointer}
+#bar button:disabled{opacity:.5;cursor:default}
+#st{margin-inline-start:auto;opacity:.9}
+#wrap{display:grid;place-items:center;padding:10px}
+canvas{max-width:100%;height:auto;background:#000;border-radius:8px}
+#out{position:fixed;left:0;top:0;z-index:9;display:none;max-width:none;max-height:none}
+#ifr{position:fixed;left:0;top:0;width:480px;height:320px;opacity:.01;pointer-events:none;border:0}
+.hint{padding:0 14px 10px;opacity:.75;font-size:13px}
+</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.module.js",
+"three/":"https://cdn.jsdelivr.net/npm/three@0.163.0/",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.163.0/examples/jsm/",
+"three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js",
+"three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.23/src/index.js",
+"xatlas-web":"https://cdn.jsdelivr.net/npm/xatlas-web@0.1.0/+esm"}}</script>
+</head>
+<body>
+<div id="bar">
+ <b>צילום מציאותי</b>
+ <select id="spot"></select>
+ <select id="mode"><option value="pano">360° (פנורמה)</option><option value="view">תמונה רגילה</option></select>
+ <label>דגימות <input id="spp" type="number" value="300" min="20" max="3000" step="20" style="width:80px"></label>
+ <label>בהירות <input id="exp" type="range" min="0.3" max="3" step="0.05" value="1.1"></label>
+ <button id="go" disabled>צלם</button>
+ <button id="dl" disabled>שמירת התמונה</button>
+ <span id="st">טוען את המודל…</span>
+</div>
+<div class="hint">החישוב נעשה כמו בתוכנת הדמיה: אור אמיתי, החזרות וצללים רכים. התמונה מתחדדת עם כל דגימה. במחשב ביתי פנורמה לוקחת כמה דקות.</div>
+<div id="wrap"><canvas id="cv"></canvas></div>
+<img id="out" alt="">
+<iframe id="ifr" src="index.html?pt=1"></iframe>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {WebGLPathTracer,EquirectCamera} from 'three-gpu-pathtracer';
+const $=id=>document.getElementById(id),st=$('st');
+/* standing points in the model (scene coordinates) */
+const SPOTS=[
+ ['bm','בית המדרש',[-4.5,4.1,-27.5],[1,0,0]],
+ ['aron','בית המדרש – מול ארון הקודש',[2.6,4.1,-27.6],[1,0,0]],
+ ['ezrat','עזרת נשים',[0.1,4.05,-20.6],[0,0,-1]],
+ ['hall','אולם שמחות',[-5.9,-0.9,-30.3],[1,0,0]],
+ ['lobby','לובי',[0.05,4.1,-34.1],[0,0,1]],
+ ['coffee','חדר קפה',[-4.9,4.1,-34.4],[-1,0,0]],
+ ['wc','נטילת ידיים',[4.3,4.1,-33.2],[1,0,0]],
+ ['kitchen','מטבח הגשה',[0.5,-0.9,-36.9],[0,0,1]],
+ ['corridor','מסדרון החדרים',[0,2.43,-17.65],[1,0,0]],
+ ['room','חדר אירוח',[1.2,2.33,-13.9],[0,0,1]],
+ ['front','חזית מהרחוב',[-14,1.7,-48],[1,0,1]]];
+SPOTS.forEach(([k,n])=>$('spot').add(new Option(n,k)));
+const q=new URLSearchParams(location.search);if(q.get('spot'))$('spot').value=q.get('spot');if(q.get('mode'))$('mode').value=q.get('mode');if(q.get('spp'))$('spp').value=q.get('spp');
+
+const R=new THREE.WebGLRenderer({canvas:$('cv'),preserveDrawingBuffer:true,antialias:false});
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=+$('exp').value;R.setPixelRatio(1);
+const scene=new THREE.Scene();
+/* sky: soft gradient with a bright horizon */
+{const W=256,H=128,d=new Float32Array(W*H*4);for(let y=0;y<H;y++){const v=y/(H-1),e=(v-.5)*2;for(let x=0;x<W;x++){const i=(y*W+x)*4;let c;
+ if(e>0){const t=Math.pow(e,.6);c=[1.0*(1-t)+.35*t,1.0*(1-t)+.55*t,1.0*(1-t)+.95*t].map(a=>a*1.6)}else{c=[.42,.4,.37]}d.set([c[0],c[1],c[2],1],i)}}
+ const tx=new THREE.DataTexture(d,W,H,THREE.RGBAFormat,THREE.FloatType);tx.mapping=THREE.EquirectangularReflectionMapping;tx.needsUpdate=true;scene.environment=tx;scene.background=tx;scene.environmentIntensity=1}
+const sun=new THREE.DirectionalLight(0xfff0d8,3.2);sun.position.set(-28,40,-30);scene.add(sun);
+const pt=new WebGLPathTracer(R);pt.tiles.set(2,2);pt.minSamples=1;pt.renderScale=1;
+let model=null,running=false,target=300,shotName='';
+
+async function load(){
+ const ifr=$('ifr');
+ await new Promise(r=>{const t=setInterval(()=>{try{const w=ifr.contentWindow;if(w.__dbg&&w.__dbg.LS&&w.__dbg.buildGLB){clearInterval(t);r()}}catch(e){}},500)});
+ st.textContent='מכין את המודל לחישוב…';
+ const w=ifr.contentWindow,glb=await w.__dbg.buildGLB(),LS=w.__dbg.LS;
+ const gltf=await new Promise((res,rej)=>new GLTFLoader().parse(glb,'',res,rej));
+ model=gltf.scene;
+ model.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+  if(!m.isMeshStandardMaterial){o.material=new THREE.MeshStandardMaterial({color:m.color,map:m.map,emissive:m.color,emissiveMap:m.map,emissiveIntensity:.6,transparent:m.transparent,opacity:m.opacity,side:m.side})}
+  const mm=o.material;if(mm.transparent&&mm.opacity<.6){mm.transmission=0;mm.opacity=Math.min(mm.opacity,.25)}});
+ scene.add(model);
+ LS.forEach(l=>{if(l.i<=0)return;const p=new THREE.PointLight(l.c,l.i*14,l.d*1.4,2);p.position.fromArray(l.p);scene.add(p)});
+ ifr.remove();
+ st.textContent='מוכן';$('go').disabled=false;if(q.get('auto'))shoot();
+}
+function shoot(){
+ const s=SPOTS.find(s=>s[0]===$('spot').value),pano=$('mode').value==='pano';target=+$('spp').value;shotName=s[0]+(pano?'-360':'');
+ let cam;if(pano){cam=new EquirectCamera();R.setSize(2048,1024,false)}else{cam=new THREE.PerspectiveCamera(62,16/9,.03,400);R.setSize(1600,900,false)}
+ cam.position.fromArray(s[2]);const d=s[3];cam.lookAt(cam.position.x+d[0],cam.position.y+d[1],cam.position.z+d[2]);cam.updateMatrixWorld();
+ pt.setScene(scene,cam);pt.reset();running=true;$('dl').disabled=true;$('out').style.display='none';t0=performance.now();
+}
+let t0=0;
+$('go').onclick=shoot;
+$('exp').oninput=()=>{R.toneMappingExposure=+$('exp').value;if(!running&&model)pt.renderSample()};
+$('dl').onclick=()=>{$('cv').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='zichron-'+shotName+'.jpg';a.click()},'image/jpeg',.92)};
+window.__show=()=>{const o=$('out');o.src=$('cv').toDataURL('image/jpeg',.92);o.style.display='block';o.style.width=$('cv').width+'px';o.style.height=$('cv').height+'px'};
+(function loop(){requestAnimationFrame(loop);if(!running)return;pt.renderSample();const n=Math.floor(pt.samples);
+ st.textContent='מחשב… '+n+' / '+target+' דגימות ('+Math.round((performance.now()-t0)/1000)+' שנ׳)';
+ if(n>=target){running=false;st.textContent='מוכן – '+n+' דגימות';$('dl').disabled=false;window.__done=shotName}})();
+load().catch(e=>{st.textContent='שגיאה: '+e.message;console.error(e)});
+</script>
+</body>
+</html>

@@ -1010,7 +1010,7 @@ document.getElementById('dl3d').addEventListener('click',async e=>{const b=e.cur
  catch(err){document.getElementById('dl3dNote').textContent='לא הצלחתי להכין את הקובץ: '+err.message}finally{b.disabled=false;b.textContent=t0}});
 /* light pool: weak laptops choke on 13 point lights in every shader, so keep 4 real lights and move them to the slots nearest the camera */
 const LPOOL=(()=>{const src=[];S.updateMatrixWorld(true);S.traverse(o=>{if(o.isPointLight)src.push(o)});const slots=src.map(l=>{const p=new THREE.Vector3();l.getWorldPosition(p);return{l,p}});
- src.forEach(l=>{if(l.parent)l.parent.remove(l)});const N=Math.min(4,slots.length),pool=[];for(let i=0;i<N;i++){const q=new THREE.PointLight(0xffffff,0,1,2);q.castShadow=false;S.add(q);pool.push(q)}
+ window.__dbg.LS=slots.map(s=>({p:s.p.toArray(),i:s.l.intensity,d:s.l.distance,c:s.l.color.getHex()}));src.forEach(l=>{if(l.parent)l.parent.remove(l)});const N=Math.min(4,slots.length),pool=[];for(let i=0;i<N;i++){const q=new THREE.PointLight(0xffffff,0,1,2);q.castShadow=false;S.add(q);pool.push(q)}
  let last='';return function(){const c=cam.position;const act=slots.filter(s=>s.l.intensity>0).map(s=>[s,s.p.distanceToSquared(c)]).sort((a,b)=>a[1]-b[1]).slice(0,N);
   const key=act.map(a=>slots.indexOf(a[0])).join(',')+act.map(a=>a[0].l.intensity).join(',');if(key===last)return;last=key;
   pool.forEach((q,i)=>{const s=act[i];if(s){const l=s[0].l;q.position.copy(s[0].p);q.color.copy(l.color);q.intensity=l.intensity;q.distance=l.distance;q.decay=l.decay}else q.intensity=0})}})();
